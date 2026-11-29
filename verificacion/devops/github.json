@@ -1,0 +1,185 @@
+[
+  {
+    "rama": "main",
+    "commit": "9aadd7cc9357dbda918a4362167d75e577332b19",
+    "url": "https://github.com/ErickUI/ProyectoFinal/actions/runs/46324535702",
+    "conclusion": "success",
+    "artefacto": "ejecucion-receptor-46324535702-1",
+    "ejecucion": {
+      "id": "b0881b82c0a2",
+      "inicio_utc": "2026-11-29T23:40:08.167567+00:00",
+      "escenario": "normal",
+      "etapas": [
+        {
+          "etapa": "Validación IaC",
+          "estado": "aprobada",
+          "datos": {
+            "servicios": [
+              "influxdb",
+              "receptor"
+            ],
+            "historial": "volumen persistente",
+            "puertos": "127.0.0.1",
+            "validacion": "docker compose config --format json y comprobaciones del manifiesto"
+          }
+        },
+        {
+          "etapa": "Construcción de la imagen",
+          "estado": "aprobada",
+          "datos": {
+            "imagen_id": "sha256:052973be2aeb826f58121802649a3afcbacaef45a1984839d1996597346e236f"
+          }
+        },
+        {
+          "etapa": "Control de seguridad",
+          "estado": "aprobada",
+          "datos": {
+            "usuario_imagen": "node-red",
+            "raiz_solo_lectura": true,
+            "capacidades": "ALL eliminadas",
+            "elevacion": "deshabilitada",
+            "credenciales_en_imagen": false
+          }
+        },
+        {
+          "etapa": "Entorno de pruebas",
+          "estado": "aprobada",
+          "datos": {
+            "http_salud": 200
+          }
+        },
+        {
+          "etapa": "Pruebas HTTP e historial",
+          "estado": "aprobada",
+          "datos": {
+            "lecturas_persistidas": [
+              {
+                "lectura_id": "RACK-01-1795995635909",
+                "temperatura_c": 26.8,
+                "alerta": false,
+                "fecha_hora": "2026-11-29T23:40:35.909Z",
+                "http": 201
+              },
+              {
+                "lectura_id": "RACK-01-1795995635910",
+                "temperatura_c": 27,
+                "alerta": false,
+                "fecha_hora": "2026-11-29T23:40:35.910Z",
+                "http": 201
+              },
+              {
+                "lectura_id": "RACK-01-1795995635911",
+                "temperatura_c": 29.5,
+                "alerta": false,
+                "fecha_hora": "2026-11-29T23:40:35.911Z",
+                "http": 201
+              },
+              {
+                "lectura_id": "RACK-01-1795995635912",
+                "temperatura_c": 30,
+                "alerta": false,
+                "fecha_hora": "2026-11-29T23:40:35.912Z",
+                "http": 201
+              },
+              {
+                "lectura_id": "RACK-01-1795995635913",
+                "temperatura_c": 31.2,
+                "alerta": true,
+                "fecha_hora": "2026-11-29T23:40:35.913Z",
+                "http": 201
+              }
+            ],
+            "lectura_invalida_http": 400
+          }
+        },
+        {
+          "etapa": "Despliegue simulado",
+          "estado": "aprobada",
+          "datos": {
+            "imagen_id": "sha256:052973be2aeb826f58121802649a3afcbacaef45a1984839d1996597346e236f",
+            "contenedor": "e717cc70b4ae2dcc9c9ecb08bf83be1495f46036437c166db2fb7477a6bd0889",
+            "prueba_de_humo": [
+              {
+                "lectura_id": "RACK-QA-1795995639837",
+                "temperatura_c": 31.2,
+                "alerta": true,
+                "fecha_hora": "2026-11-29T23:40:39.837Z",
+                "http": 201
+              }
+            ],
+            "historial_conservado": 5
+          }
+        }
+      ],
+      "despliegue": "ejecutado",
+      "flujo_sha256": "939f215a069df0b12efb0e7a2209a1e92204ea4fd4368848f7519292eb675ad6",
+      "docker": "28.0.4",
+      "compose": "2.38.2",
+      "resultado": "exitosa",
+      "fin_utc": "2026-11-29T23:40:40.244329+00:00"
+    }
+  },
+  {
+    "rama": "codex/evidencia-umbral",
+    "commit": "9aadd7cc9357dbda918a4362167d75e577332b19",
+    "url": "https://github.com/ErickUI/ProyectoFinal/actions/runs/46324536782",
+    "conclusion": "failure",
+    "artefacto": "ejecucion-receptor-46324536782-1",
+    "ejecucion": {
+      "id": "0e3da92bbb82",
+      "inicio_utc": "2026-11-29T23:40:05.154430+00:00",
+      "escenario": "regresion-umbral",
+      "etapas": [
+        {
+          "etapa": "Validación IaC",
+          "estado": "aprobada",
+          "datos": {
+            "servicios": [
+              "influxdb",
+              "receptor"
+            ],
+            "historial": "volumen persistente",
+            "puertos": "127.0.0.1",
+            "validacion": "docker compose config --format json y comprobaciones del manifiesto"
+          }
+        },
+        {
+          "etapa": "Construcción de la imagen",
+          "estado": "aprobada",
+          "datos": {
+            "imagen_id": "sha256:3956b233ebec8b275e62e75249f17dcc1972681e4900a984e639b77faa364273"
+          }
+        },
+        {
+          "etapa": "Control de seguridad",
+          "estado": "aprobada",
+          "datos": {
+            "usuario_imagen": "node-red",
+            "raiz_solo_lectura": true,
+            "capacidades": "ALL eliminadas",
+            "elevacion": "deshabilitada",
+            "credenciales_en_imagen": false
+          }
+        },
+        {
+          "etapa": "Entorno de pruebas",
+          "estado": "aprobada",
+          "datos": {
+            "http_salud": 200
+          }
+        },
+        {
+          "etapa": "Pruebas HTTP e historial",
+          "estado": "fallida",
+          "detalle": "30 °C: alerta esperada=False, alerta obtenida=True."
+        }
+      ],
+      "despliegue": "omitido",
+      "flujo_sha256": "3236aa9cb3f43a0871d6a80be30d3d69b33157b399293c288e711552d4169803",
+      "docker": "28.0.4",
+      "compose": "2.38.2",
+      "resultado": "bloqueada",
+      "fin_utc": "2026-11-29T23:40:37.763758+00:00"
+    }
+  }
+]

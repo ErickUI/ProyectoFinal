@@ -1,0 +1,25 @@
+{
+  "origen": "ZIP extraído en otra carpeta de Windows",
+  "modalidad": "Iniciar laboratorio con Docker.cmd",
+  "lecturas": [
+    {
+      "lectura_id": "RACK-01-1795995842260",
+      "temperatura_c": 30,
+      "alerta": false,
+      "fecha_hora": "2026-11-29T23:44:02.260Z",
+      "http": 201
+    },
+    {
+      "lectura_id": "RACK-01-1795995842261",
+      "temperatura_c": 31.2,
+      "alerta": true,
+      "fecha_hora": "2026-11-29T23:44:02.261Z",
+      "http": 201
+    }
+  ],
+  "lecturas_identificadas_en_grafana": 2,
+  "consola_lee_mismo_id": true,
+  "catalogo_ubicacion": "LAB-02",
+  "tablero": "temperatura-tic",
+  "pruebas_asistente": 11
+}

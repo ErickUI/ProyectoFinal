@@ -28,7 +28,9 @@ El [workflow de GitHub Actions](.github/workflows/recepcion.yml) ejecuta el mism
 
 ## Evidencias
 
+- GitHub Actions registró el [despliegue aprobado](https://github.com/ErickUI/ProyectoFinal/actions/runs/46324535702) y el [bloqueo por la lectura de 30 °C](https://github.com/ErickUI/ProyectoFinal/actions/runs/46324536782). Los [resultados descargados de ambos artefactos](verificacion/devops/github.json) se pueden consultar fuera de línea.
 - [Ejecución exitosa con Docker](verificacion/devops/exitosa.json) y [ejecución bloqueada](verificacion/devops/bloqueada.json).
+- [Prueba de instalación desde el ZIP](verificacion/devops/integracion.json) con los identificadores de 30 °C y 31,2 °C recuperados desde Grafana y la consola.
 - [Registro del ticket aprobado](verificacion/atencion/ticket-aprobado.json) y [excepción del rack sin ficha](verificacion/atencion/revision-sin-ficha.json).
 - [Expediente con transcripción y comparación de prompts](verificacion/ia/Expediente-RACK-01.zip).
 

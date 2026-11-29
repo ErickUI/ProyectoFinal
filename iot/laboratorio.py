@@ -111,6 +111,13 @@ def configure_database(influx=INFLUX, path=None):
 
 def stop(process):
     if process.poll() is None:
+        if os.name == 'nt':
+            # Grafana inicia el complemento de InfluxDB como proceso hijo.
+            resultado = subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'],
+                                       capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
+            if resultado.returncode == 0:
+                process.wait(timeout=8)
+                return
         process.terminate()
         try:
             process.wait(timeout=8)
@@ -171,6 +178,8 @@ def main(al_iniciar=None, *, contenedores=False):
     db.mkdir(parents=True, exist_ok=True)
     plugins = DATA / 'grafana/plugins'
     plugins.mkdir(parents=True, exist_ok=True)
+    datos_tablero = DATA / ('grafana-docker' if contenedores else 'grafana')
+    datos_tablero.mkdir(parents=True, exist_ok=True)
     installed_plugin = grafana.parent.parent / 'data/plugins/influxdb'
     if not installed_plugin.is_dir():
         installed_plugin = DEPS / 'plugins/influxdb'
@@ -206,7 +215,7 @@ def main(al_iniciar=None, *, contenedores=False):
         print('3/3  Preparando el tablero de Grafana...', flush=True)
         board = start(stack, 'grafana', [grafana, 'server', '--homepath', grafana.parent.parent],
             GF_SERVER_HTTP_ADDR='127.0.0.1', GF_SERVER_HTTP_PORT=str(GRAFANA_PORT), GF_SERVER_ROOT_URL=GRAFANA + '/',
-            GF_PATHS_DATA=str(DATA / ('grafana-docker' if contenedores else 'grafana')), GF_PATHS_LOGS=str(DATA / 'logs'), GF_LOG_MODE='console',
+            GF_PATHS_DATA=str(datos_tablero), GF_PATHS_LOGS=str(DATA / 'logs'), GF_LOG_MODE='console',
             GF_PATHS_PLUGINS=str(DATA / 'grafana/plugins'), GF_PATHS_PROVISIONING=str(provisioning),
             GF_AUTH_ANONYMOUS_ENABLED='true', GF_AUTH_ANONYMOUS_ORG_ROLE='Viewer',
             GF_SECURITY_ADMIN_PASSWORD=keys['password'], GF_ANALYTICS_REPORTING_ENABLED='false',
