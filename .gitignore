@@ -1,0 +1,14 @@
+/.laboratorio/
+/iot/.flujo_temperatura.json.backup
+/iot/flujo_temperatura_cred.json
+__pycache__/
+/rpa/BotCatalogoRacks/.local/
+/rpa/salida/
+/evidencia/
+/asistente/.env
+/asistente/evidencias/
+/.dependencias/
+/.venv/
+/entregas/
+/asistente/.env.*
+!/asistente/.env.example

@@ -1,0 +1,447 @@
+{
+  "schemaVersion": 39,
+  "graphTooltip": 1,
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m"
+    ]
+  },
+  "uid": "temperatura-tic",
+  "title": "Temperatura del laboratorio",
+  "timezone": "America/Lima",
+  "refresh": "5s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "version": 1,
+  "editable": false,
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Última temperatura",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-laboratorio"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-laboratorio"
+          },
+          "query": "from(bucket: \"temperatura\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lecturas\" and r.equipo_id == ${rack:doublequote})\n  |> filter(fn: (r) => r._field == \"temperatura_c\")\n  |> last()"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "unit": "celsius",
+          "decimals": 1
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Estado de la última lectura",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-laboratorio"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-laboratorio"
+          },
+          "query": "from(bucket: \"temperatura\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lecturas\" and r.equipo_id == ${rack:doublequote})\n  |> filter(fn: (r) => r._field == \"alerta\")\n  |> last()\n  |> map(fn: (r) => ({r with _value: if r._value then 1 else 0}))"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "NORMAL",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "ALERTA",
+                  "color": "red",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "Lecturas en alerta",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-laboratorio"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-laboratorio"
+          },
+          "query": "from(bucket: \"temperatura\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lecturas\" and r.equipo_id == ${rack:doublequote})\n  |> filter(fn: (r) => r._field == \"alerta\")\n  |> map(fn: (r) => ({r with _value: if r._value then 1 else 0}))\n  |> sum()"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Temperatura por hora de medición",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-laboratorio"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-laboratorio"
+          },
+          "query": "from(bucket: \"temperatura\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lecturas\" and r.equipo_id == ${rack:doublequote})\n  |> filter(fn: (r) => r._field == \"temperatura_c\")\n  |> keep(columns: [\"_time\", \"_value\"])"
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "Temperatura (°C)",
+          "unit": "celsius",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "always",
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "line"
+            },
+            "axisSoftMin": 15,
+            "axisSoftMax": 40,
+            "pointSize": 5
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 30
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "description": "La línea de 30 °C marca el límite. Solo una lectura superior activa la alerta."
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "Historial de lecturas",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-laboratorio"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-laboratorio"
+          },
+          "query": "from(bucket: \"temperatura\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lecturas\" and r.equipo_id == ${rack:doublequote})\n  |> filter(fn: (r) => contains(value: r._field, set: [\"temperatura_c\", \"estado\", \"lectura_id\"]))\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> sort(columns: [\"_time\"], desc: true)\n  |> limit(n: 500)\n  |> keep(columns: [\"_time\", \"equipo_id\", \"temperatura_c\", \"estado\", \"lectura_id\"])"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": []
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "_time"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hora de Lima"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsLocal"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "temperatura_c"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Temperatura"
+              },
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "equipo_id"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Rack"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "estado"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Estado"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ALERTA": {
+                        "text": "ALERTA",
+                        "color": "red",
+                        "index": 0
+                      },
+                      "NORMAL": {
+                        "text": "NORMAL",
+                        "color": "green",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "lectura_id"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "ID de lectura"
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "_time": 0,
+              "severidad": 1,
+              "tipo": 2,
+              "_value": 3
+            },
+            "renameByName": {
+              "_time": "Hora",
+              "severidad": "Severidad",
+              "tipo": "Tipo",
+              "_value": "Mensaje"
+            }
+          }
+        }
+      ],
+      "description": "Hasta 500 lecturas del rack en el intervalo elegido, las más recientes primero. La hora se muestra en Lima."
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "rack",
+        "type": "textbox",
+        "label": "Rack",
+        "query": "RACK-01",
+        "current": {
+          "text": "RACK-01",
+          "value": "RACK-01"
+        },
+        "options": [],
+        "hide": 0
+      }
+    ]
+  }
+}

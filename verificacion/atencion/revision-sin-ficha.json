@@ -1,0 +1,49 @@
+{
+  "id": "fb25ea17969c4102be0e9577a6d6cbbf",
+  "lectura_id": "RACK-99-1795972636969",
+  "expediente_id": "",
+  "variante": "",
+  "ficha_id": "20261129-121747-876-37da66c0",
+  "estado": "REVISION",
+  "instantanea": null,
+  "huella": null,
+  "motivo": "El catálogo no contiene una ficha para RACK-99.",
+  "operador": null,
+  "decision_utc": null,
+  "creada_utc": "2026-11-29T17:17:53.747+00:00",
+  "ticket_id": null,
+  "registrado_utc": null,
+  "cola_revision": "Revisión de datos",
+  "eventos": [
+    {
+      "fecha_utc": "2026-11-29T17:17:53.748+00:00",
+      "tipo": "SOLICITUD_ABIERTA",
+      "detalle": {
+        "expediente_id": "",
+        "lectura_id": "RACK-99-1795972636969",
+        "variante": ""
+      }
+    },
+    {
+      "fecha_utc": "2026-11-29T17:17:56.450+00:00",
+      "tipo": "IA_SOLICITO_HERRAMIENTA",
+      "detalle": {
+        "argumentos": {
+          "lectura_id": "RACK-99-1795972636969"
+        },
+        "herramienta": "consultar_ficha",
+        "llamada_id": "fc_277a7ef5-dba1-473d-a7d8-e14a9b82969c",
+        "modelo": "openai/gpt-oss-20b",
+        "proveedor": "api.groq.com"
+      }
+    },
+    {
+      "fecha_utc": "2026-11-29T17:17:57.755+00:00",
+      "tipo": "DERIVADO_A_REVISION",
+      "detalle": {
+        "estado": "REVISION",
+        "motivo": "El catálogo no contiene una ficha para RACK-99."
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+name: Recepción térmica
+run-name: ${{ (inputs.regresion || github.ref_name == 'codex/evidencia-umbral') && 'Prueba de bloqueo del umbral' || 'Validación y despliegue del receptor' }}
+on:
+  push:
+    branches: [main, codex/evidencia-umbral]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      regresion:
+        description: Comprobar que la regresión del umbral bloquea el despliegue
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  recepcion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Construir, validar, probar y desplegar en el entorno efímero
+        env:
+          REGRESION: ${{ inputs.regresion || github.ref_name == 'codex/evidencia-umbral' }}
+        run: |
+          opciones=()
+          if [[ "$REGRESION" == "true" ]]; then opciones+=(--regresion-umbral); fi
+          python3 devops/pipeline.py "${opciones[@]}" --salida evidencia/ejecucion.json
+      - name: Conservar el resultado
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ejecucion-receptor-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidencia/ejecucion.json
+          if-no-files-found: error

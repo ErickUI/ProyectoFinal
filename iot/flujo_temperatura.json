@@ -1,0 +1,794 @@
+[
+    {
+        "id": "tab_temperatura",
+        "type": "tab",
+        "label": "Laboratorio TIC",
+        "disabled": false,
+        "info": "Los botones simulan el sensor y publican por HTTP. El receptor valida y clasifica. El resultado de depuración aparece tras confirmar la escritura en InfluxDB."
+    },
+    {
+        "id": "simular_1",
+        "type": "inject",
+        "z": "tab_temperatura",
+        "name": "26,8 °C",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "26.8",
+        "payloadType": "num",
+        "x": 110,
+        "y": 90,
+        "wires": [
+            [
+                "sensor_rack"
+            ]
+        ]
+    },
+    {
+        "id": "simular_2",
+        "type": "inject",
+        "z": "tab_temperatura",
+        "name": "27,0 °C",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "27.0",
+        "payloadType": "num",
+        "x": 110,
+        "y": 140,
+        "wires": [
+            [
+                "sensor_rack"
+            ]
+        ]
+    },
+    {
+        "id": "simular_3",
+        "type": "inject",
+        "z": "tab_temperatura",
+        "name": "29,5 °C",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "29.5",
+        "payloadType": "num",
+        "x": 110,
+        "y": 190,
+        "wires": [
+            [
+                "sensor_rack"
+            ]
+        ]
+    },
+    {
+        "id": "simular_4",
+        "type": "inject",
+        "z": "tab_temperatura",
+        "name": "30,0 °C",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "30.0",
+        "payloadType": "num",
+        "x": 110,
+        "y": 240,
+        "wires": [
+            [
+                "sensor_rack"
+            ]
+        ]
+    },
+    {
+        "id": "simular_5",
+        "type": "inject",
+        "z": "tab_temperatura",
+        "name": "31,2 °C",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "31.2",
+        "payloadType": "num",
+        "x": 110,
+        "y": 290,
+        "wires": [
+            [
+                "sensor_rack"
+            ]
+        ]
+    },
+    {
+        "id": "sensor_rack",
+        "type": "function",
+        "z": "tab_temperatura",
+        "name": "Simular RACK-01",
+        "func": "const ts = Math.max(Date.now(), (context.get('ultimo_ms') || 0) + 1);\ncontext.set('ultimo_ms', ts);\nmsg.payload = { dispositivo: 'RACK-01', temperatura: msg.payload, ts_ms: ts };\nmsg.headers = { 'Content-Type': 'application/json' };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 300,
+        "y": 190,
+        "wires": [
+            [
+                "publicar_http"
+            ]
+        ]
+    },
+    {
+        "id": "fn_val",
+        "type": "function",
+        "z": "tab_temperatura",
+        "name": "Validar lectura",
+        "func": "const dato = msg.payload;\nfunction rechazar(motivo) {\n    msg.statusCode = 400;\n    msg.payload = { error: motivo };\n    return [null, msg];\n}\nif (!dato || typeof dato.dispositivo !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(dato.dispositivo)) {\n    return rechazar('ID de equipo inválido.');\n}\nif (!Number.isFinite(dato.temperatura) || dato.temperatura < -40 || dato.temperatura > 80) {\n    return rechazar('La temperatura debe ser un número entre -40 y 80 °C.');\n}\nif (!Number.isSafeInteger(dato.ts_ms) || dato.ts_ms <= 0 || dato.ts_ms > 9223372036854) {\n    return rechazar('La hora de la medición debe expresarse en milisegundos Unix válidos.');\n}\nmsg.payload = {\n    lectura_id: dato.dispositivo + '-' + dato.ts_ms,\n    equipo_id: dato.dispositivo,\n    temperatura_c: dato.temperatura,\n    fecha_hora: new Date(dato.ts_ms).toISOString()\n};\nreturn [msg, null];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 400,
+        "wires": [
+            [
+                "fn_cls"
+            ],
+            [
+                "respuesta_http"
+            ]
+        ]
+    },
+    {
+        "id": "fn_cls",
+        "type": "function",
+        "z": "tab_temperatura",
+        "name": "Evaluar temperatura",
+        "func": "const lectura = msg.payload;\nlectura.alerta = lectura.temperatura_c > 30;\nlectura.estado = lectura.alerta ? 'ALERTA' : 'NORMAL';\nconst valor = lectura.temperatura_c.toFixed(1).replace('.', ',');\nnode.status({\n    fill: lectura.alerta ? 'red' : 'green',\n    shape: 'dot',\n    text: lectura.equipo_id + ' | ' + valor + ' °C | ' + lectura.estado\n});\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 400,
+        "wires": [
+            [
+                "punto_influx"
+            ]
+        ]
+    },
+    {
+        "id": "salida_debug",
+        "type": "debug",
+        "z": "tab_temperatura",
+        "name": "Resultado de la lectura",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 780,
+        "y": 565,
+        "wires": []
+    },
+    {
+        "id": "publicar_http",
+        "type": "http request",
+        "z": "tab_temperatura",
+        "name": "Publicar lectura por HTTP",
+        "x": 535,
+        "y": 190,
+        "wires": [
+            [
+                "resultado_envio"
+            ]
+        ],
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:1881/api/lecturas",
+        "persist": false,
+        "authType": "",
+        "senderr": false,
+        "headers": []
+    },
+    {
+        "id": "resultado_envio",
+        "type": "function",
+        "z": "tab_temperatura",
+        "name": "Comprobar envío",
+        "x": 790,
+        "y": 190,
+        "wires": [
+            []
+        ],
+        "outputs": 1,
+        "func": "if (msg.statusCode !== 201) {\n    node.status({fill:'red', shape:'ring', text:'No se guardó la lectura'});\n    node.warn('El receptor no confirmó la lectura: ' + msg.statusCode);\n} else {\n    node.status({fill:'green', shape:'dot', text:'Recibida y guardada'});\n}\nreturn null;",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": []
+    },
+    {
+        "id": "entrada_http",
+        "type": "http in",
+        "z": "tab_temperatura",
+        "name": "POST /api/lecturas",
+        "x": 150,
+        "y": 400,
+        "wires": [
+            [
+                "fn_val"
+            ]
+        ],
+        "url": "/api/lecturas",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": ""
+    },
+    {
+        "id": "punto_influx",
+        "type": "function",
+        "z": "tab_temperatura",
+        "name": "Preparar escritura",
+        "x": 810,
+        "y": 400,
+        "wires": [
+            [
+                "guardar_influx"
+            ]
+        ],
+        "outputs": 1,
+        "func": "const lectura = msg.payload;\nmsg.lectura = lectura;\nmsg.headers = {\n    Authorization: 'Token ' + env.get('TIC_INFLUX_ESCRITURA'),\n    'Content-Type': 'text/plain; charset=utf-8'\n};\nconst campos = 'temperatura_c=' + lectura.temperatura_c + ',alerta=' + lectura.alerta\n    + ',estado=\"' + lectura.estado + '\",lectura_id=\"' + lectura.lectura_id + '\"';\nmsg.payload = 'lecturas,equipo_id=' + lectura.equipo_id + ' ' + campos + ' ' + Date.parse(lectura.fecha_hora);\nreturn msg;",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": []
+    },
+    {
+        "id": "guardar_influx",
+        "type": "http request",
+        "z": "tab_temperatura",
+        "name": "Guardar en InfluxDB",
+        "x": 800,
+        "y": 475,
+        "wires": [
+            [
+                "confirmar"
+            ]
+        ],
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:18086/api/v2/write?org=laboratorio-tic&bucket=temperatura&precision=ms",
+        "persist": false,
+        "authType": "",
+        "senderr": false,
+        "headers": []
+    },
+    {
+        "id": "confirmar",
+        "type": "function",
+        "z": "tab_temperatura",
+        "name": "Confirmar escritura",
+        "x": 565,
+        "y": 495,
+        "wires": [
+            [
+                "respuesta_http"
+            ],
+            [
+                "salida_debug"
+            ]
+        ],
+        "outputs": 2,
+        "func": "const guardada = msg.statusCode === 204;\nmsg.headers = { 'Content-Type': 'application/json' };\nif (!guardada) {\n    node.status({ fill:'red', shape:'ring', text:'Error al guardar' });\n    node.warn('InfluxDB no confirmó la escritura: ' + msg.statusCode);\n    msg.statusCode = 503;\n    msg.payload = { error: 'No se pudo guardar la lectura.', lectura_id: msg.lectura.lectura_id };\n    return [msg, null];\n}\nmsg.statusCode = 201;\nmsg.payload = msg.lectura;\nnode.status({fill:'green', shape:'dot', text:'Guardada en InfluxDB'});\nreturn [msg, {payload:msg.lectura}];",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": []
+    },
+    {
+        "id": "respuesta_http",
+        "type": "http response",
+        "z": "tab_temperatura",
+        "name": "Responder al emisor",
+        "x": 330,
+        "y": 530,
+        "wires": [],
+        "statusCode": "",
+        "headers": {}
+    },
+    {
+        "type": "tab",
+        "label": "Catálogo de racks",
+        "id": "tab_catalogo_racks",
+        "info": "Consulta de la ficha técnica por ID. Los datos y la página están en iot/catalogo. Las rutas parten del directorio de ejecución .laboratorio del iniciador.",
+        "disabled": false
+    },
+    {
+        "id": "catalogo_get",
+        "type": "http in",
+        "z": "tab_catalogo_racks",
+        "name": "GET /catalogo",
+        "x": 140,
+        "y": 100,
+        "wires": [
+            [
+                "catalogo_registros"
+            ]
+        ],
+        "url": "/catalogo",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": ""
+    },
+    {
+        "id": "catalogo_registros",
+        "type": "file in",
+        "z": "tab_catalogo_racks",
+        "name": "Leer fichas de racks",
+        "x": 350,
+        "y": 100,
+        "wires": [
+            [
+                "catalogo_buscar"
+            ]
+        ],
+        "filename": "../iot/catalogo/racks.json",
+        "filenameType": "str",
+        "format": "utf8",
+        "encoding": "utf8",
+        "sendError": false,
+        "allProps": false
+    },
+    {
+        "id": "catalogo_buscar",
+        "type": "function",
+        "z": "tab_catalogo_racks",
+        "name": "Buscar por ID",
+        "x": 575,
+        "y": 100,
+        "wires": [
+            [
+                "catalogo_pagina"
+            ]
+        ],
+        "func": "const fichas = JSON.parse(msg.payload);\nif (!Array.isArray(fichas)) throw new Error('Formato de catálogo inválido.');\n\nconst inventario = fichas.filter(f => f && typeof f.equipo_id === 'string' && /^[A-Z0-9_-]{1,64}$/.test(f.equipo_id));\nconst unicos = [...new Map(inventario.map(f => [f.equipo_id, f])).values()].sort((a,b) => a.equipo_id.localeCompare(b.equipo_id));\nmsg.inventario = unicos.map(f => ({equipo_id:f.equipo_id, ubicacion:f.ubicacion, id_url:encodeURIComponent(f.equipo_id)}));\nconst sedes = new Map();\nfor (const f of unicos) {\n    if (typeof f.ubicacion === 'string' && f.ubicacion.trim()) sedes.set(f.ubicacion, (sedes.get(f.ubicacion) || 0) + 1);\n}\nmsg.sedes = [...sedes].sort(([a],[b]) => a.localeCompare(b)).map(([nombre,cantidad]) => ({nombre,cantidad,etiqueta:cantidad === 1 ? 'rack' : 'racks'}));\nmsg.total_equipos = unicos.length;\nmsg.total_sedes = sedes.size;\nmsg.etiqueta_equipos = unicos.length === 1 ? 'rack registrado' : 'racks registrados';\nmsg.etiqueta_sedes = sedes.size === 1 ? 'ubicación' : 'ubicaciones';\nmsg.resultado_activo = msg.req.query.equipo !== undefined;\nconst entrada = msg.req.query.equipo;\nconst id = typeof entrada === 'string' ? entrada.trim().toUpperCase() : '';\nmsg.consulta = id.slice(0, 64);\nmsg.estado = 'inicio';\nmsg.headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };\nif (entrada === undefined) return msg;\n\nif (!/^[A-Z0-9_-]{1,64}$/.test(id)) {\n    msg.estado = 'consulta_invalida';\n    msg.aviso = { titulo: 'Revisa el ID', texto: 'El identificador admite letras, números, guiones y guiones bajos.' };\n    return msg;\n}\n\nconst coincidencias = fichas.filter(f => f && f.equipo_id === id);\nif (coincidencias.length === 0) {\n    msg.estado = 'no_encontrado';\n    msg.aviso = { titulo: 'Equipo no encontrado', texto: 'El catálogo no contiene una ficha para ' + id + '.' };\n    return msg;\n}\n\nconst ficha = coincidencias[0];\nif (coincidencias.length > 1 || ![ficha.ubicacion, ficha.cola_atencion].every(v => typeof v === 'string' && v.trim())) {\n    msg.estado = 'requiere_revision';\n    msg.aviso = { titulo: 'Ficha en revisión', texto: 'Verifica la ficha de ' + id + ' antes de asignar la atención.' };\n    return msg;\n}\nmsg.estado = 'encontrado';\nmsg.ficha = ficha;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": []
+    },
+    {
+        "id": "catalogo_pagina",
+        "type": "file in",
+        "z": "tab_catalogo_racks",
+        "name": "Leer página HTML",
+        "x": 165,
+        "y": 200,
+        "wires": [
+            [
+                "catalogo_asignar"
+            ]
+        ],
+        "filename": "../iot/catalogo/catalogo.html",
+        "filenameType": "str",
+        "format": "utf8",
+        "encoding": "utf8",
+        "sendError": false,
+        "allProps": false
+    },
+    {
+        "id": "catalogo_asignar",
+        "type": "change",
+        "z": "tab_catalogo_racks",
+        "name": "Usar plantilla HTML",
+        "x": 365,
+        "y": 200,
+        "wires": [
+            [
+                "catalogo_render"
+            ]
+        ],
+        "rules": [
+            {
+                "t": "move",
+                "p": "payload",
+                "pt": "msg",
+                "to": "template",
+                "tot": "msg"
+            }
+        ],
+        "reg": false
+    },
+    {
+        "id": "catalogo_render",
+        "type": "template",
+        "z": "tab_catalogo_racks",
+        "name": "Mostrar resultado",
+        "x": 585,
+        "y": 200,
+        "wires": [
+            [
+                "catalogo_respuesta"
+            ]
+        ],
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "",
+        "output": "str"
+    },
+    {
+        "id": "catalogo_respuesta",
+        "type": "http response",
+        "z": "tab_catalogo_racks",
+        "name": "Responder al navegador",
+        "x": 805,
+        "y": 200,
+        "wires": [],
+        "statusCode": "",
+        "headers": {}
+    },
+    {
+        "id": "catalogo_errores",
+        "type": "catch",
+        "z": "tab_catalogo_racks",
+        "name": "Error de lectura del catálogo",
+        "x": 205,
+        "y": 295,
+        "wires": [
+            [
+                "catalogo_servicio"
+            ]
+        ],
+        "scope": [
+            "catalogo_registros",
+            "catalogo_buscar",
+            "catalogo_pagina",
+            "catalogo_render",
+            "catalogo_foto_archivo"
+        ],
+        "uncaught": false
+    },
+    {
+        "id": "catalogo_servicio",
+        "type": "function",
+        "z": "tab_catalogo_racks",
+        "name": "Avisar indisponibilidad",
+        "x": 485,
+        "y": 295,
+        "wires": [
+            [
+                "catalogo_respuesta"
+            ]
+        ],
+        "func": "msg.statusCode = 503;\nmsg.headers = { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' };\nmsg.payload = 'Catálogo no disponible. Vuelve a intentar la consulta.';\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": []
+    },
+    {
+        "id": "catalogo_foto_get",
+        "type": "http in",
+        "z": "tab_catalogo_racks",
+        "name": "Imagen del catálogo",
+        "url": "/recursos/racks.jpg",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 140,
+        "y": 390,
+        "wires": [
+            [
+                "catalogo_foto_archivo"
+            ]
+        ]
+    },
+    {
+        "id": "catalogo_foto_archivo",
+        "type": "file in",
+        "z": "tab_catalogo_racks",
+        "name": "Leer imagen",
+        "filename": "../iot/catalogo/racks.jpg",
+        "filenameType": "str",
+        "format": "",
+        "encoding": "none",
+        "sendError": false,
+        "allProps": false,
+        "x": 335,
+        "y": 390,
+        "wires": [
+            [
+                "catalogo_foto_tipo"
+            ]
+        ]
+    },
+    {
+        "id": "catalogo_foto_tipo",
+        "type": "function",
+        "z": "tab_catalogo_racks",
+        "name": "Tipo de imagen",
+        "func": "msg.headers = {'Content-Type':'image/jpeg','Cache-Control':'public, max-age=3600'};\nreturn msg;",
+        "outputs": 1,
+        "x": 515,
+        "y": 390,
+        "wires": [
+            [
+                "catalogo_respuesta"
+            ]
+        ]
+    },
+    {
+        "id": "tab_agente_atencion",
+        "type": "tab",
+        "label": "Agente de atención",
+        "disabled": false,
+        "info": "La IA solicita una herramienta mediante tool calling. La orden de registrar_ticket solo existe después de la decisión explícita del encargado. El almacén transaccional conserva los eventos y el ticket."
+    },
+    {
+        "id": "at_in",
+        "z": "tab_agente_atencion",
+        "type": "http in",
+        "name": "Orden de atención",
+        "x": 100,
+        "y": 100,
+        "wires": [
+            [
+                "at_validar"
+            ]
+        ],
+        "url": "/api/agente/atender",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": ""
+    },
+    {
+        "id": "at_validar",
+        "z": "tab_agente_atencion",
+        "type": "function",
+        "name": "Verificar orden",
+        "x": 300,
+        "y": 100,
+        "wires": [
+            [
+                "at_modelo"
+            ],
+            [
+                "at_out"
+            ]
+        ],
+        "outputs": 2,
+        "func": "const id = msg.payload && msg.payload.orden;\nif (typeof id !== \"string\" || !/^[a-f0-9]{32}$/.test(id)) {\n    msg.statusCode = 400;\n    msg.payload = {error:\"Orden inválida.\"};\n    return [null,msg];\n}\nmsg.orden = id;\nmsg.payload = id;\nreturn [msg,null];"
+    },
+    {
+        "id": "at_modelo",
+        "z": "tab_agente_atencion",
+        "type": "exec",
+        "name": "Groq · solicitar herramienta",
+        "x": 540,
+        "y": 100,
+        "wires": [
+            [
+                "at_elegir"
+            ],
+            [],
+            []
+        ],
+        "command": "..\\asistente\\ejecutar_agente.cmd seleccionar",
+        "addpay": "payload",
+        "append": "",
+        "useSpawn": "false",
+        "timer": "95",
+        "winHide": true,
+        "oldrc": false
+    },
+    {
+        "id": "at_elegir",
+        "z": "tab_agente_atencion",
+        "type": "function",
+        "name": "Validar llamada de la IA",
+        "x": 800,
+        "y": 100,
+        "wires": [
+            [
+                "at_ruta"
+            ],
+            [
+                "at_out"
+            ]
+        ],
+        "outputs": 2,
+        "func": "let llamada;\ntry { llamada = JSON.parse(msg.payload); } catch { llamada = {}; }\nif (!['consultar_ficha','registrar_ticket'].includes(llamada.herramienta) || llamada.error) {\n    msg.statusCode = 503;\n    msg.payload = {error: llamada.error || 'El modelo no produjo una llamada válida.'};\n    return [null,msg];\n}\nmsg.herramienta = llamada.herramienta;\nmsg.payload = msg.orden;\nreturn [msg,null];"
+    },
+    {
+        "id": "at_ruta",
+        "z": "tab_agente_atencion",
+        "type": "switch",
+        "name": "Herramienta autorizada",
+        "x": 220,
+        "y": 235,
+        "wires": [
+            [
+                "at_ficha"
+            ],
+            [
+                "at_ticket"
+            ]
+        ],
+        "property": "herramienta",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "consultar_ficha",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "registrar_ticket",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2
+    },
+    {
+        "id": "at_ficha",
+        "z": "tab_agente_atencion",
+        "type": "exec",
+        "name": "Consultar lectura y ficha UiPath",
+        "x": 505,
+        "y": 210,
+        "wires": [
+            [
+                "at_resultado"
+            ],
+            [],
+            []
+        ],
+        "command": "..\\asistente\\ejecutar_agente.cmd consultar_ficha",
+        "addpay": "payload",
+        "append": "",
+        "useSpawn": "false",
+        "timer": "95",
+        "winHide": true,
+        "oldrc": false
+    },
+    {
+        "id": "at_ticket",
+        "z": "tab_agente_atencion",
+        "type": "exec",
+        "name": "Registrar ticket aprobado",
+        "x": 502,
+        "y": 270,
+        "wires": [
+            [
+                "at_resultado"
+            ],
+            [],
+            []
+        ],
+        "command": "..\\asistente\\ejecutar_agente.cmd registrar_ticket",
+        "addpay": "payload",
+        "append": "",
+        "useSpawn": "false",
+        "timer": "95",
+        "winHide": true,
+        "oldrc": false
+    },
+    {
+        "id": "at_resultado",
+        "z": "tab_agente_atencion",
+        "type": "function",
+        "name": "Resultado de ejecución",
+        "x": 780,
+        "y": 240,
+        "wires": [
+            [
+                "at_out"
+            ]
+        ],
+        "outputs": 1,
+        "func": "let resultado;\ntry { resultado = JSON.parse(msg.payload); } catch { resultado = {}; }\nif (!resultado.estado) {\n    msg.statusCode = 503;\n    resultado = {error:resultado.error || 'La herramienta no confirmó la ejecución.'};\n}\nmsg.payload = resultado;\nreturn msg;"
+    },
+    {
+        "id": "at_out",
+        "z": "tab_agente_atencion",
+        "type": "http response",
+        "name": "Responder al operador",
+        "x": 1000,
+        "y": 210,
+        "wires": [],
+        "statusCode": "",
+        "headers": {
+            "cache-control": "no-store"
+        }
+    },
+    {
+        "id": "at_catch",
+        "z": "tab_agente_atencion",
+        "type": "catch",
+        "name": "Fallo técnico",
+        "x": 190,
+        "y": 350,
+        "wires": [
+            [
+                "at_error"
+            ]
+        ],
+        "scope": [
+            "at_validar",
+            "at_modelo",
+            "at_elegir",
+            "at_ruta",
+            "at_ficha",
+            "at_ticket",
+            "at_resultado"
+        ],
+        "uncaught": false
+    },
+    {
+        "id": "at_error",
+        "z": "tab_agente_atencion",
+        "type": "function",
+        "name": "Informe de fallo",
+        "x": 440,
+        "y": 350,
+        "wires": [
+            [
+                "at_out"
+            ]
+        ],
+        "outputs": 1,
+        "func": "msg.statusCode = 503;\nmsg.payload = {error:'El agente no completó la operación. La decisión guardada se conserva para el reintento.'};\nreturn msg;"
+    }
+]

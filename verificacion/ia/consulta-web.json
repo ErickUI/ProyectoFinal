@@ -1,0 +1,8 @@
+{
+  "lectura_id": "RACK-01-1795892532157",
+  "canal": "Consola web · sesión nueva",
+  "fecha_utc": "2026-11-29T03:39:07.168Z",
+  "pregunta": "¿Qué temperatura registró InfluxDB, qué solicitó el operador en el audio y qué clasificación y acción contiene el borrador? ¿De qué fuente proviene la cola de atención?",
+  "respuesta": "Temperatura registrada por InfluxDB: 31,2 °C.\nSolicitud del operador en el audio: “Solicito revisar la ventilación”.\nClasificación y acción del borrador:\nClasificación: TEMPERATURA_ALTA.\nAcción sugerida: “Verificar físicamente la ventilación y remitir el borrador a la cola Soporte de infraestructura tras aprobación humana”.\nFuente de la cola de atención: la cola “Soporte de infraestructura” proviene de la ficha del catálogo consultada por UiPath.",
+  "expediente_id": "20261129T033535Z-6cfdc849"
+}

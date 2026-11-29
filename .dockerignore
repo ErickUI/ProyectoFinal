@@ -1,0 +1,7 @@
+**
+!Dockerfile
+!iot/
+!iot/flujo_temperatura.json
+!devops/
+!devops/settings.cjs
+!devops/receptor.cjs

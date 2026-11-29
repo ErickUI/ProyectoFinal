@@ -1,0 +1,15 @@
+apiVersion: 1
+datasources:
+  - name: Temperaturas del laboratorio
+    uid: influx-laboratorio
+    type: influxdb
+    access: proxy
+    url: http://127.0.0.1:18086
+    editable: false
+    jsonData:
+      version: Flux
+      organization: laboratorio-tic
+      defaultBucket: temperatura
+      timeInterval: 1s
+    secureJsonData:
+      token: $TIC_INFLUX_LECTURA

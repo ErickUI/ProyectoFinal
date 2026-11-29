@@ -1,0 +1,397 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Activity xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:uix="http://schemas.uipath.com/workflow/activities/uix" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Main" mc:Ignorable="sap sap2010" VisualBasic.Settings="{x:Null}">
+  <x:Members>
+    <x:Property Name="in_equipo_id" Type="InArgument(x:String)"/>
+    <x:Property Name="in_lectura_id" Type="InArgument(x:String)"/>
+    <x:Property Name="in_incidente_id" Type="InArgument(x:String)"/>
+    <x:Property Name="in_carpeta_salida" Type="InArgument(x:String)"/>
+  </x:Members>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>UiPath.UIAutomationNext.Activities</x:String>
+      <x:String>UiPath.UIAutomationNext.Enums</x:String>
+      <x:String>UiPath.UIAutomationNext.Models</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UIAutomationNext</AssemblyReference>
+      <AssemblyReference>UiPath.UIAutomationCore</AssemblyReference>
+      <AssemblyReference>UiPath.UIAutomationNext.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Platform</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Consultar el catálogo de racks del laboratorio">
+    <Sequence.Variables>
+      <Variable Name="carpeta" x:TypeArguments="x:String"/>
+      <Variable Name="rutaCsv" x:TypeArguments="x:String"/>
+      <Variable Name="rutaLog" x:TypeArguments="x:String"/>
+      <Variable Name="idEjecucion" x:TypeArguments="x:String"/>
+      <Variable Name="huboErrorTecnico" x:TypeArguments="x:Boolean"/>
+    </Sequence.Variables>
+    <Assign DisplayName="Asignar idEjecucion">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[idEjecucion]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") &amp; "-" &amp; Guid.NewGuid().ToString("N").Substring(0,8)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Asignar carpeta">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[carpeta]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[Path.Combine(If(String.IsNullOrWhiteSpace(in_carpeta_salida), Path.GetFullPath(Path.Combine(Environment.CurrentDirectory, "..", "salida")), Path.GetFullPath(in_carpeta_salida)), idEjecucion)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:CreateDirectory DisplayName="Crear carpeta de esta ejecución" Path="[carpeta]"/>
+    <Assign DisplayName="Asignar rutaCsv">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[rutaCsv]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[Path.Combine(carpeta, "consultas.csv")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Asignar rutaLog">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[rutaLog]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[Path.Combine(carpeta, "bitacora.txt")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:AppendLine DisplayName="Crear encabezado CSV" FileName="[rutaCsv]" Text="ejecucion_id,lectura_id,incidente_id,equipo_solicitado,equipo_extraido,ubicacion,cola_atencion,estado,motivo,fecha_hora"/>
+    <ui:AppendLine DisplayName="Registrar en bitácora" FileName="[rutaLog]" Text="[DateTimeOffset.Now.ToString(&quot;o&quot;) &amp; &quot; | &quot; &amp; &quot;INICIO | &quot; &amp; idEjecucion]"/>
+    <ui:ForEach DisplayName="Consultar los racks solicitados" Values="[If(String.IsNullOrWhiteSpace(in_equipo_id), New String() {&quot;RACK-01&quot;, &quot;RACK-99&quot;}, New String() {in_equipo_id.Trim().ToUpperInvariant()})]" x:TypeArguments="x:String">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument Name="solicitado" x:TypeArguments="x:String"/>
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Consultar y exportar un rack">
+            <Sequence.Variables>
+              <Variable Name="idFicha" x:TypeArguments="x:String"/>
+              <Variable Name="ubicacion" x:TypeArguments="x:String"/>
+              <Variable Name="cola" x:TypeArguments="x:String"/>
+              <Variable Name="estado" x:TypeArguments="x:String"/>
+              <Variable Name="motivo" x:TypeArguments="x:String"/>
+              <Variable Name="textoResultado" x:TypeArguments="x:String"/>
+              <Variable Name="aviso" x:TypeArguments="x:String"/>
+              <Variable Name="lineaCsv" x:TypeArguments="x:String"/>
+              <Variable Name="intento" x:TypeArguments="x:Int32"/>
+            </Sequence.Variables>
+            <Assign DisplayName="Asignar estado">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:String">[estado]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:String">["PENDIENTE"]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <Assign DisplayName="Asignar intento">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:Int32">[intento]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:Int32">[0]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <While DisplayName="Hasta dos intentos ante fallo técnico" Condition="[estado = &quot;PENDIENTE&quot; AndAlso intento &lt; 2]">
+              <While.Body>
+                <Sequence DisplayName="Intentar consulta">
+                  <Assign DisplayName="Asignar intento">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:Int32">[intento]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:Int32">[intento + 1]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <Assign DisplayName="Asignar idFicha">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[idFicha]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <Assign DisplayName="Asignar ubicacion">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[ubicacion]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <Assign DisplayName="Asignar cola">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[cola]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <Assign DisplayName="Asignar motivo">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[motivo]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <Assign DisplayName="Asignar textoResultado">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[textoResultado]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <Assign DisplayName="Asignar aviso">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[aviso]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <ui:AppendLine DisplayName="Registrar en bitácora" FileName="[rutaLog]" Text="[DateTimeOffset.Now.ToString(&quot;o&quot;) &amp; &quot; | &quot; &amp; &quot;CONSULTA | &quot; &amp; solicitado &amp; &quot; | intento=&quot; &amp; intento.ToString()]"/>
+                  <TryCatch DisplayName="Controlar la consulta por interfaz">
+                    <TryCatch.Try>
+                      <Sequence DisplayName="Buscar en el navegador">
+                        <uix:NApplicationCard xmlns:vu="clr-namespace:VBM_Component.Utilities;assembly=VBM.Component" AttachMode="ByInstance" CloseMode="[NAppCloseMode.Always]" DisplayName="Usar Chrome en el catálogo local" HealingAgentBehavior="Job" ScopeGuid="ef403e98-78f4-446b-a1a1-e5739c74fba2" Version="V2" OpenMode="[NAppOpenMode.Always]">
+                          <uix:NApplicationCard.Body>
+                            <ActivityAction x:TypeArguments="x:Object">
+                              <ActivityAction.Argument>
+                                <DelegateInArgument x:TypeArguments="x:Object" Name="WSSessionData"/>
+                              </ActivityAction.Argument>
+                              <Sequence DisplayName="Buscar y verificar la ficha en pantalla">
+                                <uix:NTypeInto DisplayName="Escribir ID del rack" ScopeIdentifier="ef403e98-78f4-446b-a1a1-e5739c74fba2" Version="V5" Timeout="8" Text="[solicitado]" EmptyFieldMode="[NEmptyFieldMode.SingleLine]">
+                                  <uix:NTypeInto.Target>
+                                    <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='buscar-equipo' /&gt;" ScopeSelectorArgument="&lt;html app='chrome.exe' title='Catálogo de racks · Laboratorio TIC' /&gt;" SearchSteps="Selector" WaitForReadyArgument="Complete" Version="V6" Guid="1245beb3-bdf6-4c4f-b525-6c302d92b2b0"/>
+                                  </uix:NTypeInto.Target>
+                                </uix:NTypeInto>
+                                <uix:NClick DisplayName="Pulsar Buscar" ScopeIdentifier="ef403e98-78f4-446b-a1a1-e5739c74fba2" Version="V5" Timeout="8">
+                                  <uix:NClick.Target>
+                                    <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='BUTTON' id='buscar' /&gt;" ScopeSelectorArgument="&lt;html app='chrome.exe' title='Catálogo de racks · Laboratorio TIC' /&gt;" SearchSteps="Selector" WaitForReadyArgument="Complete" Version="V6" Guid="735782b6-482b-45c6-8f81-9409512a4ccc"/>
+                                  </uix:NClick.Target>
+                                </uix:NClick>
+                                <uix:NGetText DisplayName="Leer el resultado de la consulta" ScopeIdentifier="ef403e98-78f4-446b-a1a1-e5739c74fba2" Version="V5" Timeout="8" TextString="[textoResultado]">
+                                  <uix:NGetText.Target>
+                                    <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='DIV' id='resultado' /&gt;" ScopeSelectorArgument="&lt;html app='chrome.exe' title='Catálogo de racks · Laboratorio TIC' /&gt;" SearchSteps="Selector" WaitForReadyArgument="Complete" Version="V6" Guid="e93ec796-8d19-45a0-96ca-569caf8b6325"/>
+                                  </uix:NGetText.Target>
+                                </uix:NGetText>
+                                <If Condition="[textoResultado IsNot Nothing AndAlso textoResultado.Contains(&quot;Ficha del rack&quot;)]" DisplayName="Leer la ficha encontrada">
+                                  <If.Then>
+                                    <Sequence DisplayName="Leer la ficha encontrada">
+                                      <uix:NGetText DisplayName="Leer ID mostrado" ScopeIdentifier="ef403e98-78f4-446b-a1a1-e5739c74fba2" Version="V5" Timeout="8" TextString="[idFicha]">
+                                        <uix:NGetText.Target>
+                                          <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='H2' id='equipo-id' /&gt;" ScopeSelectorArgument="&lt;html app='chrome.exe' title='Catálogo de racks · Laboratorio TIC' /&gt;" SearchSteps="Selector" WaitForReadyArgument="Complete" Version="V6" Guid="5a26ccdb-afc4-4d19-9596-cd37205cc627"/>
+                                        </uix:NGetText.Target>
+                                      </uix:NGetText>
+                                      <uix:NGetText DisplayName="Leer ubicación" ScopeIdentifier="ef403e98-78f4-446b-a1a1-e5739c74fba2" Version="V5" Timeout="8" TextString="[ubicacion]">
+                                        <uix:NGetText.Target>
+                                          <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='DD' id='ubicacion' /&gt;" ScopeSelectorArgument="&lt;html app='chrome.exe' title='Catálogo de racks · Laboratorio TIC' /&gt;" SearchSteps="Selector" WaitForReadyArgument="Complete" Version="V6" Guid="2de27106-1f30-404f-aa6f-6a3067083440"/>
+                                        </uix:NGetText.Target>
+                                      </uix:NGetText>
+                                      <uix:NGetText DisplayName="Leer cola de atención" ScopeIdentifier="ef403e98-78f4-446b-a1a1-e5739c74fba2" Version="V5" Timeout="8" TextString="[cola]">
+                                        <uix:NGetText.Target>
+                                          <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='DD' id='cola-atencion' /&gt;" ScopeSelectorArgument="&lt;html app='chrome.exe' title='Catálogo de racks · Laboratorio TIC' /&gt;" SearchSteps="Selector" WaitForReadyArgument="Complete" Version="V6" Guid="163fbbcf-70c9-4784-8b63-5a85091e77b5"/>
+                                        </uix:NGetText.Target>
+                                      </uix:NGetText>
+                                      <If Condition="[String.Equals(idFicha.Trim(), solicitado, StringComparison.Ordinal) AndAlso Not String.IsNullOrWhiteSpace(ubicacion) AndAlso Not String.IsNullOrWhiteSpace(cola)]" DisplayName="Aceptar ficha coincidente">
+                                        <If.Then>
+                                          <Sequence DisplayName="Aceptar ficha coincidente">
+                                            <Assign DisplayName="Asignar estado">
+                                              <Assign.To>
+                                                <OutArgument x:TypeArguments="x:String">[estado]</OutArgument>
+                                              </Assign.To>
+                                              <Assign.Value>
+                                                <InArgument x:TypeArguments="x:String">["FICHA_VALIDA"]</InArgument>
+                                              </Assign.Value>
+                                            </Assign>
+                                          </Sequence>
+                                        </If.Then>
+                                        <If.Else>
+                                          <Sequence DisplayName="Derivar ficha inconsistente">
+                                            <Assign DisplayName="Asignar estado">
+                                              <Assign.To>
+                                                <OutArgument x:TypeArguments="x:String">[estado]</OutArgument>
+                                              </Assign.To>
+                                              <Assign.Value>
+                                                <InArgument x:TypeArguments="x:String">["REVISION"]</InArgument>
+                                              </Assign.Value>
+                                            </Assign>
+                                            <Assign DisplayName="Asignar motivo">
+                                              <Assign.To>
+                                                <OutArgument x:TypeArguments="x:String">[motivo]</OutArgument>
+                                              </Assign.To>
+                                              <Assign.Value>
+                                                <InArgument x:TypeArguments="x:String">["La ficha está incompleta o su ID no coincide."]</InArgument>
+                                              </Assign.Value>
+                                            </Assign>
+                                          </Sequence>
+                                        </If.Else>
+                                      </If>
+                                    </Sequence>
+                                  </If.Then>
+                                  <If.Else>
+                                    <Sequence DisplayName="Comprobar el aviso de consulta">
+                                      <uix:NGetText DisplayName="Leer la excepción del catálogo" ScopeIdentifier="ef403e98-78f4-446b-a1a1-e5739c74fba2" Version="V5" Timeout="8" TextString="[aviso]">
+                                        <uix:NGetText.Target>
+                                          <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='P' id='detalle-aviso' /&gt;" ScopeSelectorArgument="&lt;html app='chrome.exe' title='Catálogo de racks · Laboratorio TIC' /&gt;" SearchSteps="Selector" WaitForReadyArgument="Complete" Version="V6" Guid="5e706d6c-085b-4171-aa34-aed406a7462d"/>
+                                        </uix:NGetText.Target>
+                                      </uix:NGetText>
+                                      <If Condition="[aviso IsNot Nothing AndAlso (aviso.Contains(&quot;El catálogo no contiene una ficha para &quot; &amp; solicitado &amp; &quot;.&quot;) OrElse aviso.Contains(&quot;Verifica la ficha de &quot; &amp; solicitado &amp; &quot; antes de asignar la atención.&quot;))]" DisplayName="Registrar excepción de negocio">
+                                        <If.Then>
+                                          <Sequence DisplayName="Registrar excepción de negocio">
+                                            <Assign DisplayName="Asignar estado">
+                                              <Assign.To>
+                                                <OutArgument x:TypeArguments="x:String">[estado]</OutArgument>
+                                              </Assign.To>
+                                              <Assign.Value>
+                                                <InArgument x:TypeArguments="x:String">["REVISION"]</InArgument>
+                                              </Assign.Value>
+                                            </Assign>
+                                            <Assign DisplayName="Asignar motivo">
+                                              <Assign.To>
+                                                <OutArgument x:TypeArguments="x:String">[motivo]</OutArgument>
+                                              </Assign.To>
+                                              <Assign.Value>
+                                                <InArgument x:TypeArguments="x:String">[aviso.Replace(vbCr, " ").Replace(vbLf, " ").Trim()]</InArgument>
+                                              </Assign.Value>
+                                            </Assign>
+                                          </Sequence>
+                                        </If.Then>
+                                        <If.Else>
+                                          <Sequence DisplayName="Reintentar lectura inesperada">
+                                            <Throw DisplayName="Resultado de pantalla no verificable" Exception="[New InvalidOperationException(&quot;El resultado mostrado no corresponde a &quot; &amp; solicitado)]"/>
+                                          </Sequence>
+                                        </If.Else>
+                                      </If>
+                                    </Sequence>
+                                  </If.Else>
+                                </If>
+                              </Sequence>
+                            </ActivityAction>
+                          </uix:NApplicationCard.Body>
+                          <uix:NApplicationCard.TargetApp>
+                            <uix:TargetApp BrowserType="Chrome" Version="V3" Selector="&lt;html app='chrome.exe' title='Catálogo de racks · Laboratorio TIC' /&gt;" Url="http://127.0.0.1:1881/catalogo"/>
+                          </uix:NApplicationCard.TargetApp>
+                        </uix:NApplicationCard>
+                      </Sequence>
+                    </TryCatch.Try>
+                    <TryCatch.Catches>
+                      <Catch x:TypeArguments="s:Exception">
+                        <ActivityAction x:TypeArguments="s:Exception">
+                          <ActivityAction.Argument>
+                            <DelegateInArgument Name="fallo" x:TypeArguments="s:Exception"/>
+                          </ActivityAction.Argument>
+                          <Sequence DisplayName="Registrar fallo técnico y limitar reintentos">
+                            <Assign DisplayName="Asignar motivo">
+                              <Assign.To>
+                                <OutArgument x:TypeArguments="x:String">[motivo]</OutArgument>
+                              </Assign.To>
+                              <Assign.Value>
+                                <InArgument x:TypeArguments="x:String">[fallo.Message.Replace(vbCr, " ").Replace(vbLf, " ")]</InArgument>
+                              </Assign.Value>
+                            </Assign>
+                            <ui:AppendLine DisplayName="Registrar en bitácora" FileName="[rutaLog]" Text="[DateTimeOffset.Now.ToString(&quot;o&quot;) &amp; &quot; | &quot; &amp; &quot;FALLO_TECNICO | &quot; &amp; solicitado &amp; &quot; | &quot; &amp; motivo]"/>
+                            <Assign DisplayName="Asignar estado">
+                              <Assign.To>
+                                <OutArgument x:TypeArguments="x:String">[estado]</OutArgument>
+                              </Assign.To>
+                              <Assign.Value>
+                                <InArgument x:TypeArguments="x:String">[If(intento &lt; 2, "PENDIENTE", "ERROR_TECNICO")]</InArgument>
+                              </Assign.Value>
+                            </Assign>
+                          </Sequence>
+                        </ActivityAction>
+                      </Catch>
+                    </TryCatch.Catches>
+                  </TryCatch>
+                </Sequence>
+              </While.Body>
+            </While>
+            <If DisplayName="Vaciar los campos de una ficha no verificada" Condition="[estado &lt;&gt; &quot;FICHA_VALIDA&quot;]">
+              <If.Then>
+                <Sequence DisplayName="Exportar la excepción sin datos de ficha">
+                  <Assign DisplayName="Asignar idFicha">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[idFicha]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <Assign DisplayName="Asignar ubicacion">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[ubicacion]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <Assign DisplayName="Asignar cola">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[cola]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                </Sequence>
+              </If.Then>
+            </If>
+            <Assign DisplayName="Asignar lineaCsv">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:String">[lineaCsv]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:String">[String.Join(",", (New String() {idEjecucion, in_lectura_id, in_incidente_id, solicitado, idFicha, ubicacion, cola, estado, motivo, DateTimeOffset.Now.ToString("o")}).Select(Function(campo) ChrW(34) &amp; If(campo, String.Empty).Replace(ChrW(34).ToString(), New String(ChrW(34), 2)) &amp; ChrW(34)))]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <ui:AppendLine DisplayName="Exportar resultado al CSV" FileName="[rutaCsv]" Text="[lineaCsv]"/>
+            <ui:AppendLine DisplayName="Registrar en bitácora" FileName="[rutaLog]" Text="[DateTimeOffset.Now.ToString(&quot;o&quot;) &amp; &quot; | &quot; &amp; estado &amp; &quot; | &quot; &amp; solicitado &amp; &quot; | &quot; &amp; If(String.IsNullOrEmpty(motivo), ubicacion &amp; &quot; | &quot; &amp; cola, motivo)]"/>
+            <Assign DisplayName="Conservar fallos técnicos de la ejecución">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:Boolean">[huboErrorTecnico]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:Boolean">[huboErrorTecnico OrElse estado = "ERROR_TECNICO"]</InArgument>
+              </Assign.Value>
+            </Assign>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <ui:AppendLine DisplayName="Registrar en bitácora" FileName="[rutaLog]" Text="[DateTimeOffset.Now.ToString(&quot;o&quot;) &amp; &quot; | &quot; &amp; &quot;FIN | &quot; &amp; rutaCsv]"/>
+    <WriteLine DisplayName="Mostrar ruta del resultado" Text="[&quot;Resultados del bot: &quot; &amp; rutaCsv]"/>
+    <If DisplayName="Notificar si el navegador o el catálogo falló" Condition="[huboErrorTecnico]">
+      <If.Then>
+        <Throw Exception="[New InvalidOperationException(&quot;Hubo un error técnico. Revisa &quot; &amp; rutaLog)]"/>
+      </If.Then>
+    </If>
+  </Sequence>
+</Activity>

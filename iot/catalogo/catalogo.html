@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo de racks · Laboratorio TIC</title>
+<style>
+:root{color-scheme:light;--ink:#162c35;--muted:#52646b;--line:#d5dbd7;--paper:#f5f4ef;--white:#fffefa;--green:#126656;--amber:#d69b51}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",Inter,sans-serif}a{color:inherit}h1,h2,h3,p,dl,dd{margin:0}
+.wrap{width:min(1140px,calc(100% - 64px));margin:0 auto}header{background:var(--white);border-bottom:1px solid var(--line)}
+header .wrap,.links,.brand,.directory-head,.inline,.row{display:flex;align-items:center}header .wrap{min-height:66px;justify-content:space-between;gap:24px}
+.brand{gap:11px;font-weight:700;letter-spacing:-.035em;color:var(--ink);text-decoration:none}.mark,.tile{display:inline-grid;place-items:center}
+.mark{width:32px;height:34px;background:#17363c;border-radius:8px;gap:3px;align-content:center;transform:rotate(-3deg)}
+.mark i{height:3px;width:16px;border-radius:2px;background:#f3e1bd;display:block}.mark i:nth-child(2){width:11px;margin-left:-5px}
+.links{gap:20px;height:100%;font-size:.9rem}.links a{text-decoration:none;padding:21px 0 17px;border-bottom:3px solid transparent}.links a[aria-current],.links a:hover{border-color:var(--green);color:var(--green)}
+main{padding:30px 0 60px}.hero{min-height:204px;background:linear-gradient(90deg,#10252cf5 2%,#12282dce 35%,#152a3410 80%),url('/recursos/racks.jpg') 58% 50%/cover,#19303b;color:white;border-radius:16px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:35px clamp(24px,4vw,54px)}
+.hero h1{font:500 clamp(2.6rem,5vw,4.5rem)/1.04 Georgia,serif;letter-spacing:-.06em;color:#fffefa}.hero p{margin-top:17px;color:#d9e7e4;font-size:.93rem}.hero b{color:#f3c686}.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:22px;margin-top:24px;align-items:start}
+.panel{border:1px solid var(--line);background:var(--white);border-radius:13px;overflow:hidden}.pad{padding:22px clamp(18px,2.3vw,32px)}h2{font:600 1.48rem/1.18 "Segoe UI",sans-serif;letter-spacing:-.04em}
+form{margin-top:18px}.controls{display:flex;border:1px solid #aebdb8;border-radius:8px;overflow:hidden;background:white}.controls:focus-within{outline:2px solid var(--green);outline-offset:2px}
+input,button{font:inherit}input{min-width:0;flex:1;border:0;background:transparent;color:var(--ink);padding:11px 14px}button{border:0;background:var(--green);color:white;padding:0 18px;font-weight:600;cursor:pointer}button:hover{background:#0b5145}
+a:focus-visible,button:focus-visible{outline:3px solid #ad701b;outline-offset:3px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.row{padding:16px clamp(18px,2.3vw,32px);border-top:1px solid var(--line);gap:14px;text-decoration:none}.row:hover{background:#edf4ef}.tile{width:44px;height:44px;background:#e4eeea;color:var(--green);border:1px solid #cbded5;border-radius:11px;flex-shrink:0}.tile i{width:20px;height:6px;border:1.5px solid currentColor;border-radius:2px;display:block;position:relative}.tile i:after{content:"";display:block;width:3px;height:2px;background:currentColor;margin:1px 2px}.rackicon{display:grid;gap:2px}.row strong,.row small{display:block}.row small,.muted,dt{color:var(--muted)}.chevron{margin-left:auto;color:var(--green);font-size:1.45rem}.detail{border-top:3px solid var(--green)}.note{border-top:3px solid #bd7d31}.detail h2{font-size:2.2rem;margin:3px 0 16px;letter-spacing:-.045em}.meta{font-size:.84rem;font-weight:650;color:var(--green)}.fact{border-top:1px solid var(--line);padding:12px 0 2px;display:grid;gap:2px;margin-top:10px}dt{font-size:.82rem}dd{font-weight:600}.notice p{margin:10px 0 0}
+@media(max-width:740px){.wrap{width:calc(100% - 32px)}header .wrap{align-items:flex-start;flex-direction:column;gap:0;padding:12px 0 0}.links{gap:16px}.links a{padding:8px 0}main{padding-top:16px}.hero{min-height:160px}.layout{grid-template-columns:1fr;gap:14px;margin-top:14px}.result-active{order:-1}}
+</style></head><body>
+<header><div class="wrap"><a class="brand" href="/catalogo"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Infraestructura</a>
+<nav class="links" aria-label="Navegación principal"><a aria-current="page" href="/catalogo">Activos</a><a href="http://127.0.0.1:8505">Operaciones</a><a href="http://127.0.0.1:13000/d/temperatura-tic/temperatura-del-laboratorio">Telemetría</a></nav></div></header>
+<main class="wrap"><section class="hero"><h1>Catálogo de racks</h1><p><b>{{total_equipos}}</b> {{etiqueta_equipos}} &nbsp;·&nbsp; <b>{{total_sedes}}</b> {{etiqueta_sedes}}</p></section>
+<div class="layout"><section class="panel"><div class="pad"><h2>Inventario</h2>
+<form method="get" action="/catalogo" role="search" aria-label="Búsqueda de racks"><label class="sr" for="buscar-equipo">Identificador del equipo</label><div class="controls">
+<input id="buscar-equipo" name="equipo" value="{{consulta}}" placeholder="Buscar por ID de rack" maxlength="64" required spellcheck="false" autocomplete="off"><button type="submit" id="buscar">Buscar</button></div></form></div>
+{{#inventario}}<a class="row" href="/catalogo?equipo={{id_url}}"><span class="tile" aria-hidden="true"><span class="rackicon"><i></i><i></i><i></i></span></span><span><strong>{{equipo_id}}</strong><small>{{ubicacion}}</small></span><span class="chevron" aria-hidden="true">›</span></a>{{/inventario}}
+{{^inventario}}<p class="pad muted">Inventario vacío.</p>{{/inventario}}</section>
+<div id="resultado" class="{{#resultado_activo}}result-active{{/resultado_activo}}" data-estado="{{estado}}">
+{{#ficha}}<section class="panel pad detail" id="ficha-rack" aria-labelledby="equipo-id"><p class="meta">Ficha del rack</p><h2 id="equipo-id">{{equipo_id}}</h2><dl><div class="fact"><dt>Ubicación</dt><dd id="ubicacion">{{ubicacion}}</dd></div><div class="fact"><dt>Cola de atención</dt><dd id="cola-atencion">{{cola_atencion}}</dd></div></dl></section>{{/ficha}}
+{{#aviso}}<section class="panel pad notice note" id="aviso-consulta" aria-labelledby="titulo-aviso"><h2 id="titulo-aviso">{{titulo}}</h2><p id="detalle-aviso">{{texto}}</p></section>{{/aviso}}
+{{^resultado_activo}}<aside class="panel pad"><h2>Ubicaciones</h2><dl>{{#sedes}}<div class="fact"><dt>{{nombre}}</dt><dd>{{cantidad}} {{etiqueta}}</dd></div>{{/sedes}}</dl></aside>{{/resultado_activo}}
+</div></div></main></body></html>

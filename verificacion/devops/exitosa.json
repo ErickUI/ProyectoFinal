@@ -1,0 +1,113 @@
+{
+  "id": "082f880a8d01",
+  "inicio_utc": "2026-11-29T23:35:10.791005+00:00",
+  "escenario": "normal",
+  "etapas": [
+    {
+      "etapa": "Validación IaC",
+      "estado": "aprobada",
+      "datos": {
+        "servicios": [
+          "influxdb",
+          "receptor"
+        ],
+        "historial": "volumen persistente",
+        "puertos": "127.0.0.1",
+        "validacion": "docker compose config --format json y comprobaciones del manifiesto"
+      }
+    },
+    {
+      "etapa": "Construcción de la imagen",
+      "estado": "aprobada",
+      "datos": {
+        "imagen_id": "sha256:1d61f9c68cf8b72ba2fc79bdbcc4afec62b72d0c388e281f8fa961655488ea41"
+      }
+    },
+    {
+      "etapa": "Control de seguridad",
+      "estado": "aprobada",
+      "datos": {
+        "usuario_imagen": "node-red",
+        "raiz_solo_lectura": true,
+        "capacidades": "ALL eliminadas",
+        "elevacion": "deshabilitada",
+        "credenciales_en_imagen": false
+      }
+    },
+    {
+      "etapa": "Entorno de pruebas",
+      "estado": "aprobada",
+      "datos": {
+        "http_salud": 200
+      }
+    },
+    {
+      "etapa": "Pruebas HTTP e historial",
+      "estado": "aprobada",
+      "datos": {
+        "lecturas_persistidas": [
+          {
+            "lectura_id": "RACK-01-1795995346645",
+            "temperatura_c": 26.8,
+            "alerta": false,
+            "fecha_hora": "2026-11-29T23:35:46.645Z",
+            "http": 201
+          },
+          {
+            "lectura_id": "RACK-01-1795995346646",
+            "temperatura_c": 27,
+            "alerta": false,
+            "fecha_hora": "2026-11-29T23:35:46.646Z",
+            "http": 201
+          },
+          {
+            "lectura_id": "RACK-01-1795995346647",
+            "temperatura_c": 29.5,
+            "alerta": false,
+            "fecha_hora": "2026-11-29T23:35:46.647Z",
+            "http": 201
+          },
+          {
+            "lectura_id": "RACK-01-1795995346648",
+            "temperatura_c": 30,
+            "alerta": false,
+            "fecha_hora": "2026-11-29T23:35:46.648Z",
+            "http": 201
+          },
+          {
+            "lectura_id": "RACK-01-1795995346649",
+            "temperatura_c": 31.2,
+            "alerta": true,
+            "fecha_hora": "2026-11-29T23:35:46.649Z",
+            "http": 201
+          }
+        ],
+        "lectura_invalida_http": 400
+      }
+    },
+    {
+      "etapa": "Despliegue simulado",
+      "estado": "aprobada",
+      "datos": {
+        "imagen_id": "sha256:1d61f9c68cf8b72ba2fc79bdbcc4afec62b72d0c388e281f8fa961655488ea41",
+        "contenedor": "0f570dced559c7dbd378c18f3c41675806a779b4d99055cd199c942269299c4a",
+        "prueba_de_humo": [
+          {
+            "lectura_id": "RACK-QA-1795995356991",
+            "temperatura_c": 31.2,
+            "alerta": true,
+            "fecha_hora": "2026-11-29T23:35:56.991Z",
+            "http": 201
+          }
+        ],
+        "historial_conservado": 5
+      }
+    }
+  ],
+  "despliegue": "ejecutado",
+  "flujo_sha256": "939f215a069df0b12efb0e7a2209a1e92204ea4fd4368848f7519292eb675ad6",
+  "docker": "29.9.3",
+  "compose": "5.7.2",
+  "resultado": "exitosa",
+  "fin_utc": "2026-11-29T23:35:59.263483+00:00"
+}

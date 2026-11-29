@@ -1,0 +1,56 @@
+{
+  "id": "50c7af798806",
+  "inicio_utc": "2026-11-29T23:36:19.703748+00:00",
+  "escenario": "regresion-umbral",
+  "etapas": [
+    {
+      "etapa": "Validación IaC",
+      "estado": "aprobada",
+      "datos": {
+        "servicios": [
+          "influxdb",
+          "receptor"
+        ],
+        "historial": "volumen persistente",
+        "puertos": "127.0.0.1",
+        "validacion": "docker compose config --format json y comprobaciones del manifiesto"
+      }
+    },
+    {
+      "etapa": "Construcción de la imagen",
+      "estado": "aprobada",
+      "datos": {
+        "imagen_id": "sha256:29ea28a16e8e6c9ff63f033ac39ab6a8c032e93b1126f143bd0aaa26bd6843eb"
+      }
+    },
+    {
+      "etapa": "Control de seguridad",
+      "estado": "aprobada",
+      "datos": {
+        "usuario_imagen": "node-red",
+        "raiz_solo_lectura": true,
+        "capacidades": "ALL eliminadas",
+        "elevacion": "deshabilitada",
+        "credenciales_en_imagen": false
+      }
+    },
+    {
+      "etapa": "Entorno de pruebas",
+      "estado": "aprobada",
+      "datos": {
+        "http_salud": 200
+      }
+    },
+    {
+      "etapa": "Pruebas HTTP e historial",
+      "estado": "fallida",
+      "detalle": "30 °C: alerta esperada=False, alerta obtenida=True."
+    }
+  ],
+  "despliegue": "omitido",
+  "flujo_sha256": "3236aa9cb3f43a0871d6a80be30d3d69b33157b399293c288e711552d4169803",
+  "docker": "29.9.3",
+  "compose": "5.7.2",
+  "resultado": "bloqueada",
+  "fin_utc": "2026-11-29T23:36:36.754053+00:00"
+}
