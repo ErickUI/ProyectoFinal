@@ -14,6 +14,8 @@ Para repetir las tres pruebas, inicia el laboratorio y registra un ticket de RAC
 
 La [planilla de mediciones](kpi/mediciones.csv) vincula cada intervalo con los identificadores de la lectura, el incidente y el ticket. El [resultado](kpi/resultado.json) calcula la diferencia y la reducción únicamente con tres ensayos completos de cada modalidad.
 
+El ensayo concluido registró 157,785 s de media manual y 42,378 s de media asistida. La diferencia fue de 115,407 s y la reducción fue del 73,14 %. La [captura de la consola](kpi/resultado-consola.png) muestra los seis registros. La [muestra de telemetría](matriz/telemetria.json) conserva las cinco temperaturas de referencia y sus identificadores recuperados de InfluxDB.
+
 1. Usa la misma estación, el mismo operador, el mismo catálogo y el audio de referencia. Abre **Medir tiempos de atención.cmd** con el laboratorio iniciado. Deja preparada una sesión de Chrome y el robot.
 2. Pulsa **Iniciar ensayo** cuando estés listo. Cada ensayo publica una lectura nueva de RACK-01 a 31,2 °C. Sigue la secuencia manual, asistida, asistida, manual, manual y asistida.
 3. En la modalidad manual, escucha el parte, busca el rack en el catálogo y escribe el contenido del ticket. En la asistida, UiPath consulta el catálogo, Groq transcribe y prepara el borrador y Node-RED organiza el registro. El mismo operador revisa el borrador y confirma el ticket.

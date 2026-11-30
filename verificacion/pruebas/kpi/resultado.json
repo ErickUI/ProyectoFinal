@@ -1,10 +1,13 @@
 {
-  "estado": "PENDIENTE",
+  "estado": "COMPLETO",
   "ensayos_validos": {
-    "manual": 0,
-    "asistida": 0
+    "manual": 3,
+    "asistida": 3
   },
-  "promedio_s": null,
-  "diferencia_s": null,
-  "reduccion_pct": null
+  "promedio_s": {
+    "manual": 157.785,
+    "asistida": 42.378
+  },
+  "diferencia_s": 115.407,
+  "reduccion_pct": 73.14
 }

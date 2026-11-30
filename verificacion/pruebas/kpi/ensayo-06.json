@@ -1,0 +1,112 @@
+{
+  "numero": 6,
+  "modalidad": "asistida",
+  "lectura": {
+    "lectura_id": "RACK-01-1796014435253",
+    "equipo_id": "RACK-01",
+    "temperatura_c": 31.2,
+    "fecha_hora": "2026-11-30T04:53:55.253Z",
+    "alerta": true
+  },
+  "sid": "e6690911abce40c78b517794df64ad3c",
+  "registro": {
+    "id": "e6690911abce40c78b517794df64ad3c",
+    "lectura_id": "RACK-01-1796014435253",
+    "expediente_id": "20261130T045407Z-8482738b",
+    "variante": "zero-shot",
+    "ficha_id": "20261129-235356-547-a3dbdac3",
+    "estado": "REGISTRADA",
+    "instantanea": {
+      "accion_sugerida": "Realizar una comprobación física de la ventilación y remitir el borrador a la cola Soporte de infraestructura tras aprobación humana.",
+      "audio_sha256": "4560525dd0ef34dda80aa6bd049232b395e3ed86b4974028790e96837369685b",
+      "clasificacion": "TEMPERATURA_ALTA",
+      "cola_atención": "Soporte de infraestructura",
+      "deteccion_utc": "2026-11-30T04:53:55.253Z",
+      "equipo_id": "RACK-01",
+      "expediente_id": "20261130T045407Z-8482738b",
+      "ficha_id": "20261129-235356-547-a3dbdac3",
+      "incidente_id": "INC-RACK-01-1796014435253",
+      "lectura_id": "RACK-01-1796014435253",
+      "nota": "El RAC 01 del laboratorio llegó a 31,2 grados. Solicito revisar la ventilación.",
+      "resumen": "Equipo RACK-01 registrado con 31.2°C en LAB-02; operador solicita revisión de ventilación.",
+      "temperatura_c": 31.2,
+      "ubicacion": "LAB-02",
+      "variante": "zero-shot"
+    },
+    "huella": "27b235283b146d84ae937db906707324b2fdc21979ff5a480677cb9d98609fcd",
+    "motivo": "Confirmado durante el ensayo asistido",
+    "operador": "Operador del ensayo",
+    "decision_utc": "2026-11-30T04:54:21.436+00:00",
+    "creada_utc": "2026-11-30T04:54:07.458+00:00",
+    "ticket_id": "TK-BDBA27CE2B30",
+    "registrado_utc": "2026-11-30T04:54:24.267+00:00",
+    "cola_revision": null,
+    "eventos": [
+      {
+        "fecha_utc": "2026-11-30T04:54:07.460+00:00",
+        "tipo": "SOLICITUD_ABIERTA",
+        "detalle": {
+          "expediente_id": "20261130T045407Z-8482738b",
+          "lectura_id": "RACK-01-1796014435253",
+          "variante": "zero-shot"
+        }
+      },
+      {
+        "fecha_utc": "2026-11-30T04:54:09.273+00:00",
+        "tipo": "IA_SOLICITO_HERRAMIENTA",
+        "detalle": {
+          "argumentos": {
+            "lectura_id": "RACK-01-1796014435253"
+          },
+          "herramienta": "consultar_ficha",
+          "llamada_id": "fc_4cf60f6d-05ef-41e8-9a7f-87f13786b293",
+          "modelo": "openai/gpt-oss-20b",
+          "proveedor": "api.groq.com"
+        }
+      },
+      {
+        "fecha_utc": "2026-11-30T04:54:10.403+00:00",
+        "tipo": "FICHA_CONSULTADA",
+        "detalle": {
+          "estado": "PENDIENTE",
+          "ficha_id": "20261129-235356-547-a3dbdac3",
+          "huella": "27b235283b146d84ae937db906707324b2fdc21979ff5a480677cb9d98609fcd"
+        }
+      },
+      {
+        "fecha_utc": "2026-11-30T04:54:21.438+00:00",
+        "tipo": "APROBADA",
+        "detalle": {
+          "huella": "27b235283b146d84ae937db906707324b2fdc21979ff5a480677cb9d98609fcd",
+          "motivo": "Confirmado durante el ensayo asistido",
+          "operador": "Operador del ensayo"
+        }
+      },
+      {
+        "fecha_utc": "2026-11-30T04:54:23.115+00:00",
+        "tipo": "IA_SOLICITO_HERRAMIENTA",
+        "detalle": {
+          "argumentos": {
+            "lectura_id": "RACK-01-1796014435253"
+          },
+          "herramienta": "registrar_ticket",
+          "llamada_id": "fc_98628b75-62d4-4737-93d1-ee20a9a43917",
+          "modelo": "openai/gpt-oss-20b",
+          "proveedor": "api.groq.com"
+        }
+      },
+      {
+        "fecha_utc": "2026-11-30T04:54:24.269+00:00",
+        "tipo": "TICKET_REGISTRADO",
+        "detalle": {
+          "cola_atencion": "Soporte de infraestructura",
+          "estado": "REGISTRADA",
+          "registrado_utc": "2026-11-30T04:54:24.267+00:00",
+          "ticket_id": "TK-BDBA27CE2B30"
+        }
+      }
+    ]
+  },
+  "fin_utc": "2026-11-30T04:54:24.267+00:00",
+  "duracion_s": 29.014
+}

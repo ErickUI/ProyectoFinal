@@ -33,7 +33,7 @@ def empaquetar():
             raise FileNotFoundError(patron)
         archivos.update(grupo)
     archivos.update((ROOT/"verificacion/rpa").glob("*.csv"))
-    for patron in ("ensayo-*.json", "ficha-*.csv", "expediente-*.json", "descartes/*.json"):
+    for patron in ("ensayo-*.json", "ficha-*.csv", "expediente-*.json", "resultado-consola.png", "descartes/*.json"):
         archivos.update((ROOT/"verificacion/pruebas/kpi").glob(patron))
     for nombre in ("exitosa.json","bloqueada.json","github.json","integracion.json"):
         muestra = ROOT/"verificacion/devops"/nombre

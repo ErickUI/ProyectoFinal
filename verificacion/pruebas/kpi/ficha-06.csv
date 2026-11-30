@@ -1,0 +1,2 @@
+﻿ejecucion_id,lectura_id,incidente_id,equipo_solicitado,equipo_extraido,ubicacion,cola_atencion,estado,motivo,fecha_hora
+"20261129-235356-547-a3dbdac3","RACK-01-1796014435253","INC-RACK-01-1796014435253","RACK-01","RACK-01","LAB-02","Soporte de infraestructura","FICHA_VALIDA","","2026-11-29T23:54:02.5851570-05:00"

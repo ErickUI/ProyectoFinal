@@ -1,0 +1,41 @@
+{
+  "fuente": "InfluxDB · historial nativo del laboratorio",
+  "equipo_id": "RACK-01",
+  "lecturas": [
+    {
+      "lectura_id": "RACK-01-1795856138152",
+      "equipo_id": "RACK-01",
+      "temperatura_c": 26.8,
+      "fecha_hora": "2026-11-28T08:55:38.152Z",
+      "alerta": false
+    },
+    {
+      "lectura_id": "RACK-01-1795856138416",
+      "equipo_id": "RACK-01",
+      "temperatura_c": 27.0,
+      "fecha_hora": "2026-11-28T08:55:38.416Z",
+      "alerta": false
+    },
+    {
+      "lectura_id": "RACK-01-1795856138676",
+      "equipo_id": "RACK-01",
+      "temperatura_c": 29.5,
+      "fecha_hora": "2026-11-28T08:55:38.676Z",
+      "alerta": false
+    },
+    {
+      "lectura_id": "RACK-01-1795856138931",
+      "equipo_id": "RACK-01",
+      "temperatura_c": 30.0,
+      "fecha_hora": "2026-11-28T08:55:38.931Z",
+      "alerta": false
+    },
+    {
+      "lectura_id": "RACK-01-1795856139192",
+      "equipo_id": "RACK-01",
+      "temperatura_c": 31.2,
+      "fecha_hora": "2026-11-28T08:55:39.192Z",
+      "alerta": true
+    }
+  ]
+}

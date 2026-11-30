@@ -1,0 +1,24 @@
+{
+  "numero": 4,
+  "modalidad": "manual",
+  "lectura": {
+    "lectura_id": "RACK-01-1796014288484",
+    "equipo_id": "RACK-01",
+    "temperatura_c": 31.2,
+    "fecha_hora": "2026-11-30T04:51:28.484Z",
+    "alerta": true
+  },
+  "registro": {
+    "ticket_id": "MAN-RACK-01-1796014288484",
+    "incidente_id": "INC-RACK-01-1796014288484",
+    "estado": "LISTO_PARA_DERIVAR",
+    "registrado_utc": "2026-11-30T04:52:23.282+00:00",
+    "equipo_id": "RACK-01",
+    "temperatura_c": 31.2,
+    "ubicacion": "LAB-02",
+    "cola_atencion": "Soporte de infraestructura",
+    "resumen": "Se registro una temperatura de 31,2 grados, se requiere una revision de ventilacion."
+  },
+  "fin_utc": "2026-11-30T04:52:23.282+00:00",
+  "duracion_s": 54.798
+}
