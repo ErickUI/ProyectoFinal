@@ -1,38 +1,81 @@
 # Infraestructura térmica
 
-Monitoreo y atención de alertas de temperatura para racks. El receptor guarda cada lectura en InfluxDB y el tablero de Grafana muestra el historial. Cuando la temperatura supera 30 °C, el operador puede recuperar la ficha con UiPath, preparar el expediente con Groq y autorizar un ticket en la mesa local.
+Registro y atención de alertas de temperatura para racks. Node-RED recibe las mediciones por HTTP, InfluxDB conserva el historial y Grafana lo visualiza. Cuando una lectura supera **30 °C**, UiPath consulta la ficha del activo y el asistente prepara el expediente a partir de la lectura y un parte de voz. Una aprobación humana habilita el registro del ticket para la cola de soporte.
 
-## Ejecutar en Windows
+## Instalación en Windows x64
 
-1. Extrae la carpeta completa o clona este repositorio. Instala Python y Node.js con npm. El bot requiere Chrome, la extensión de UiPath y un robot con licencia activa.
-2. Ejecuta **Preparar entorno.cmd**. Para la transcripción, el chat y el agente, configura tu clave con **Configurar Groq.cmd**.
-3. Para la modalidad contenedorizada, inicia Docker con contenedores Linux y Compose. Ejecuta **Iniciar laboratorio con Docker.cmd** y espera **Listo**. En el equipo de desarrollo también se admite el motor Docker de la distribución WSL `TIC-DevOps`. Puedes elegir **Iniciar laboratorio.cmd** para la modalidad nativa. Cada modalidad conserva su propio historial y utiliza los mismos puertos del operador. Para cambiar entre ellas, cierra la ventana del laboratorio con Enter antes de abrir la otra.
-4. Abre el [simulador](http://127.0.0.1:1881), pestaña **Laboratorio TIC**, y pulsa **30,0 °C** y **31,2 °C**. En el [tablero de temperatura](http://127.0.0.1:13000/d/temperatura-tic/temperatura-del-laboratorio) aparecerán como **NORMAL** y **ALERTA**. Ejecuta **Abrir asistente de temperatura.cmd** para consultar el activo, adjuntar el parte de voz y tramitar el ticket.
+1. Clonar el repositorio o extraerlo completo en una carpeta con permisos de escritura. Instalar **Python 3.12 o superior** y **Node.js 24 LTS** con npm, ambos en PATH.
+2. Instalar Chrome, habilitar la extensión de UiPath para Chrome e iniciar una sesión de escritorio con UiPath Robot licenciado. El paquete se compiló para Windows con actividades UiPath 26.10 y .NET 10.
+3. Ejecutar **Preparar entorno.cmd**. El instalador prepara el entorno Python, Node-RED, InfluxDB y Grafana, y valida que el ejecutable del robot esté disponible. La instalación inicial requiere conexión.
+4. Ejecutar **Configurar Groq.cmd** para habilitar transcripción, conversación y llamadas de herramientas. Cada instalación usa su propia clave y la guarda localmente según [las variables de ejemplo](asistente/.env.example).
+5. Iniciar Docker con contenedores Linux y Compose y ejecutar **Iniciar laboratorio con Docker.cmd**. La [definición Compose](compose.yaml) inicia el receptor y su base en contenedores. **Iniciar laboratorio.cmd** ofrece un arranque nativo de Windows. Cada modalidad usa su propio historial y ocupa los mismos puertos del operador. Pulsar **Enter** en la ventana del laboratorio para detenerla antes de cambiar de modalidad.
+6. Con el mensaje **Listo** visible, ejecutar **Abrir asistente de temperatura.cmd**.
 
-El [manual de operación](LEEME.md) detalla las versiones probadas, la instalación y el recorrido hasta el comprobante. Los servicios de datos y la consola escuchan en la interfaz local. En la modalidad Docker, la ruta del sensor conserva `POST /api/lecturas` en el puerto 1881 y delega la recepción en el contenedor del puerto 1882. Grafana, la consola y el agente leen el mismo historial. Compose mantiene el volumen al cerrar la ventana. El acceso de escritura del receptor se concede exclusivamente al bucket del laboratorio.
+| Superficie | Dirección local |
+|---|---|
+| Editor y emisor Node-RED | http://127.0.0.1:1881 |
+| Catálogo de activos | http://127.0.0.1:1881/catalogo |
+| Tablero Grafana | http://127.0.0.1:13000/d/temperatura-tic/temperatura-del-laboratorio |
+| Consola de operaciones | http://127.0.0.1:8505 |
 
-## Reproducir el pipeline
+InfluxDB usa el puerto 18086 y el receptor contenedorizado usa 1882. Los servicios escuchan en la interfaz local. Una instalación nueva crea sus credenciales de historial y comienza con el historial vacío.
 
-Con Docker y Compose activos, abre una terminal en la raíz y ejecuta los dos comandos.
+## Operación
+
+En la pestaña **Laboratorio TIC** del editor Node-RED, los botones del simulador publican 26,8, 27,0, 29,5, 30,0 y 31,2 °C para RACK-01. El receptor responde HTTP 201 después de persistir la lectura. Hasta 30 °C inclusive, el estado es **NORMAL**. Una lectura superior queda como **ALERTA** y cada incidente conserva la referencia a una lectura concreta.
+
+Un emisor externo puede usar `POST /api/lecturas` con temperatura en grados Celsius y marca Unix en milisegundos.
 
 ```powershell
+$lectura = @{ dispositivo = "RACK-01"; temperatura = 31.2; ts_ms = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }
+Invoke-RestMethod -Uri 'http://127.0.0.1:1881/api/lecturas' -Method Post -ContentType 'application/json' -Body ($lectura | ConvertTo-Json)
+```
+
+1. En la consola de operaciones, actualizar la lista, seleccionar la alerta y pulsar **Consultar activo**. Para RACK-01, el robot devuelve **LAB-02** y **Soporte de infraestructura**. El CSV y la bitácora quedan en `rpa/salida/`. Un activo ausente o una ficha incompleta pasan a **Revisión de datos**.
+2. En **Monitoreo**, grabar o adjuntar un parte de voz, pulsar **Transcribir** y después **Vincular nota**. El audio de referencia `asistente/nota_demostracion.wav` corresponde a una alerta de RACK-01 a 31,2 °C.
+3. En **Expediente**, pulsar **Preparar borrador**. **Auditoría del análisis** muestra las variantes zero-shot y few-shot, junto con sus entradas y salidas verificadas. En **Conversación** se puede consultar de dónde provienen los datos del expediente.
+4. En **Atención**, pulsar **Solicitar aprobación**. El agente consulta las fuentes antes de presentar el caso. **Aprobar y registrar ticket** autoriza el registro local. **Registro de decisiones y ejecución** muestra las llamadas, la decisión y el identificador del ticket. **Reintentar registro** recupera la orden guardada. La mesa registra un único ticket por lectura.
+
+La aplicación guarda estados y decisiones en SQLite. El repositorio incluye el [proyecto editable y paquete de UiPath](rpa), el [flujo completo de Node-RED](iot/flujo_temperatura.json) y la [exportación independiente del agente](iot/agente_atencion.json). El laboratorio carga el flujo completo al arrancar.
+
+## Pruebas y despliegue
+
+Con Docker y Compose activos, estos comandos validan la infraestructura y ejecutan los dos escenarios en entornos temporales.
+
+```powershell
+docker compose --env-file devops/ejemplo.env config --quiet
 python devops/pipeline.py --salida evidencia/exitosa.json
 python devops/pipeline.py --regresion-umbral --salida evidencia/bloqueada.json
 ```
 
-Cada ejecución crea una red, una base y unos contenedores temporales. El primer comando valida la infraestructura, construye la imagen, comprueba los privilegios, envía las cinco lecturas y coteja las respuestas HTTP con los datos guardados. También comprueba el rechazo de una entrada fuera del rango del sensor. Al pasar estos controles, reemplaza el receptor por otro contenedor de la misma imagen y envía una lectura adicional. El historial debe conservarse. El segundo comando cambia únicamente una copia temporal del comparador a `>= 30`. La lectura de 30 °C hace fallar la prueba, el comando termina con código 1 y el despliegue queda omitido. Las pruebas de CI funcionan sin Groq ni UiPath.
+El pipeline construye la imagen, valida los permisos del contenedor y comprueba las respuestas HTTP y los registros de InfluxDB. La ejecución válida reemplaza el receptor y confirma que el historial se conserva. El segundo escenario introduce `>= 30` en una copia temporal. El control detecta la alerta indebida a 30 °C y omite el despliegue. Esa ejecución termina con código 1.
 
-La definición de infraestructura es [compose.yaml](compose.yaml). Declara los servicios, el volumen, la espera por salud, las restricciones del receptor y los puertos. Para validar su sintaxis en una terminal con Docker disponible, ejecuta `docker compose --env-file devops/ejemplo.env config --quiet`. El pipeline también valida las propiedades del manifiesto y del usuario configurado en la imagen. Las imágenes base se fijan por digest.
+- [Workflow](.github/workflows/recepcion.yml) · [despliegue aprobado](https://github.com/ErickUI/ProyectoFinal/actions/runs/46357206595) · [despliegue bloqueado](https://github.com/ErickUI/ProyectoFinal/actions/runs/46324536782) · [validación y resultados](verificacion/devops/github.json)
+- [Instalación comprobada desde el paquete](verificacion/devops/integracion.json)
 
-El [workflow de GitHub Actions](.github/workflows/recepcion.yml) ejecuta el mismo programa en Linux. Un push a `main` o un pull request ejecuta la ruta normal. La rama `codex/evidencia-umbral` y la opción manual **Comprobar que la regresión del umbral bloquea el despliegue** reproducen el bloqueo de prueba. El artefacto de cada ejecución conserva el resultado y la etapa alcanzada. [Abrir GitHub Actions](https://github.com/ErickUI/ProyectoFinal/actions/workflows/recepcion.yml).
+Las pruebas de la consola y la mesa se ejecutan sin credenciales.
 
-## Evidencias
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s asistente -p "test_*.py" -v
+```
 
-- GitHub Actions registró el [despliegue aprobado](https://github.com/ErickUI/ProyectoFinal/actions/runs/46324535702) y el [bloqueo por la lectura de 30 °C](https://github.com/ErickUI/ProyectoFinal/actions/runs/46324536782). Los [resultados descargados de ambos artefactos](verificacion/devops/github.json) se pueden consultar fuera de línea.
-- [Ejecución exitosa con Docker](verificacion/devops/exitosa.json) y [ejecución bloqueada](verificacion/devops/bloqueada.json).
-- [Prueba de instalación desde el ZIP](verificacion/devops/integracion.json) con los identificadores de 30 °C y 31,2 °C recuperados desde Grafana y la consola.
-- [Registro del ticket aprobado](verificacion/atencion/ticket-aprobado.json) y [excepción del rack sin ficha](verificacion/atencion/revision-sin-ficha.json).
-- [Expediente con transcripción y comparación de prompts](verificacion/ia/Expediente-RACK-01.zip).
-- [Matriz formal y ejecución del indicador](verificacion/pruebas/LEEME.md).
+Con el laboratorio activo y un ticket local de RACK-01 a 31,2 °C, la matriz se puede reproducir pasando su identificador.
 
-El proyecto adapta la secuencia de construcción, pruebas y despliegue de la TA1 al receptor térmico real. El flujo fuente de Node-RED es común a la modalidad nativa y a la imagen. Los componentes de la estación Windows conservan las interfaces del robot y del operador.
+```powershell
+.\.venv\Scripts\python.exe pruebas\medicion.py --ticket TK-IDENTIFICADOR
+```
+
+**Medir tiempos de atención.cmd** inicia la consola de medición en el puerto 8506. Después de seis ensayos, `pruebas/medicion.py --exportar-kpi` exporta los registros. Estas verificaciones escriben por defecto en `.laboratorio/verificacion`.
+
+## Evidencia de operación
+
+| Comprobación | Registros |
+|---|---|
+| Telemetría | [Cinco lecturas persistidas](verificacion/pruebas/matriz/telemetria.json) |
+| P01 · Lectura normal | [Historial sin incidente](verificacion/pruebas/matriz/P01.json) |
+| P02 · Alerta aprobada | [Expediente y ticket](verificacion/pruebas/matriz/P02.json) · [ficha UiPath](verificacion/pruebas/matriz/P02-ficha.csv) |
+| P03 · Activo sin ficha | [Derivación a revisión](verificacion/pruebas/matriz/P03.json) · [consulta UiPath](verificacion/pruebas/matriz/P03-consulta.csv) |
+| Audio y conversación | [Transcripción y comparación de prompts](verificacion/ia/Expediente-RACK-01.zip) · [respuesta de la consola](verificacion/ia/consulta-web.json) |
+| Tiempo de atención | [Seis ensayos](verificacion/pruebas/kpi/mediciones.csv) · [cálculo](verificacion/pruebas/kpi/resultado.json) · [captura](verificacion/pruebas/kpi/resultado-consola.png) |
+
+La [matriz de aceptación](verificacion/pruebas/matriz/resultados.csv) documenta el resultado esperado y el obtenido por caso. El indicador mide el tiempo desde la detección hasta que el ticket queda listo para derivar. En la sesión de referencia, tres ensayos manuales promediaron **157,785 s** y tres asistidos **42,378 s**. La reducción observada fue del **73,14 %**.

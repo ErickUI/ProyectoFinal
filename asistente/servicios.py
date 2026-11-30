@@ -1,4 +1,4 @@
-"""Adaptación del cliente de conversación y transcripción de HM Smart Support (TA2)."""
+"""Cliente de conversación, transcripción y llamadas de herramientas."""
 import json
 import os
 import time

@@ -1,0 +1,227 @@
+[
+  {
+    "id": "tab_agente_atencion",
+    "type": "tab",
+    "label": "Agente de atención",
+    "disabled": false,
+    "info": "La IA solicita una herramienta mediante tool calling. La orden de registrar_ticket solo existe después de la decisión explícita del encargado. El almacén transaccional conserva los eventos y el ticket."
+  },
+  {
+    "id": "at_in",
+    "z": "tab_agente_atencion",
+    "type": "http in",
+    "name": "Orden de atención",
+    "x": 100,
+    "y": 100,
+    "wires": [
+      [
+        "at_validar"
+      ]
+    ],
+    "url": "/api/agente/atender",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": ""
+  },
+  {
+    "id": "at_validar",
+    "z": "tab_agente_atencion",
+    "type": "function",
+    "name": "Verificar orden",
+    "x": 300,
+    "y": 100,
+    "wires": [
+      [
+        "at_modelo"
+      ],
+      [
+        "at_out"
+      ]
+    ],
+    "outputs": 2,
+    "func": "const id = msg.payload && msg.payload.orden;\nif (typeof id !== \"string\" || !/^[a-f0-9]{32}$/.test(id)) {\n    msg.statusCode = 400;\n    msg.payload = {error:\"Orden inválida.\"};\n    return [null,msg];\n}\nmsg.orden = id;\nmsg.payload = id;\nreturn [msg,null];"
+  },
+  {
+    "id": "at_modelo",
+    "z": "tab_agente_atencion",
+    "type": "exec",
+    "name": "Groq · solicitar herramienta",
+    "x": 540,
+    "y": 100,
+    "wires": [
+      [
+        "at_elegir"
+      ],
+      [],
+      []
+    ],
+    "command": "..\\asistente\\ejecutar_agente.cmd seleccionar",
+    "addpay": "payload",
+    "append": "",
+    "useSpawn": "false",
+    "timer": "95",
+    "winHide": true,
+    "oldrc": false
+  },
+  {
+    "id": "at_elegir",
+    "z": "tab_agente_atencion",
+    "type": "function",
+    "name": "Validar llamada de la IA",
+    "x": 800,
+    "y": 100,
+    "wires": [
+      [
+        "at_ruta"
+      ],
+      [
+        "at_out"
+      ]
+    ],
+    "outputs": 2,
+    "func": "let llamada;\ntry { llamada = JSON.parse(msg.payload); } catch { llamada = {}; }\nif (!['consultar_ficha','registrar_ticket'].includes(llamada.herramienta) || llamada.error) {\n    msg.statusCode = 503;\n    msg.payload = {error: llamada.error || 'El modelo no produjo una llamada válida.'};\n    return [null,msg];\n}\nmsg.herramienta = llamada.herramienta;\nmsg.payload = msg.orden;\nreturn [msg,null];"
+  },
+  {
+    "id": "at_ruta",
+    "z": "tab_agente_atencion",
+    "type": "switch",
+    "name": "Herramienta autorizada",
+    "x": 220,
+    "y": 235,
+    "wires": [
+      [
+        "at_ficha"
+      ],
+      [
+        "at_ticket"
+      ]
+    ],
+    "property": "herramienta",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "consultar_ficha",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "registrar_ticket",
+        "vt": "str"
+      }
+    ],
+    "checkall": "true",
+    "repair": false,
+    "outputs": 2
+  },
+  {
+    "id": "at_ficha",
+    "z": "tab_agente_atencion",
+    "type": "exec",
+    "name": "Consultar lectura y ficha UiPath",
+    "x": 505,
+    "y": 210,
+    "wires": [
+      [
+        "at_resultado"
+      ],
+      [],
+      []
+    ],
+    "command": "..\\asistente\\ejecutar_agente.cmd consultar_ficha",
+    "addpay": "payload",
+    "append": "",
+    "useSpawn": "false",
+    "timer": "95",
+    "winHide": true,
+    "oldrc": false
+  },
+  {
+    "id": "at_ticket",
+    "z": "tab_agente_atencion",
+    "type": "exec",
+    "name": "Registrar ticket aprobado",
+    "x": 502,
+    "y": 270,
+    "wires": [
+      [
+        "at_resultado"
+      ],
+      [],
+      []
+    ],
+    "command": "..\\asistente\\ejecutar_agente.cmd registrar_ticket",
+    "addpay": "payload",
+    "append": "",
+    "useSpawn": "false",
+    "timer": "95",
+    "winHide": true,
+    "oldrc": false
+  },
+  {
+    "id": "at_resultado",
+    "z": "tab_agente_atencion",
+    "type": "function",
+    "name": "Resultado de ejecución",
+    "x": 780,
+    "y": 240,
+    "wires": [
+      [
+        "at_out"
+      ]
+    ],
+    "outputs": 1,
+    "func": "let resultado;\ntry { resultado = JSON.parse(msg.payload); } catch { resultado = {}; }\nif (!resultado.estado) {\n    msg.statusCode = 503;\n    resultado = {error:resultado.error || 'La herramienta no confirmó la ejecución.'};\n}\nmsg.payload = resultado;\nreturn msg;"
+  },
+  {
+    "id": "at_out",
+    "z": "tab_agente_atencion",
+    "type": "http response",
+    "name": "Responder al operador",
+    "x": 1000,
+    "y": 210,
+    "wires": [],
+    "statusCode": "",
+    "headers": {
+      "cache-control": "no-store"
+    }
+  },
+  {
+    "id": "at_catch",
+    "z": "tab_agente_atencion",
+    "type": "catch",
+    "name": "Fallo técnico",
+    "x": 190,
+    "y": 350,
+    "wires": [
+      [
+        "at_error"
+      ]
+    ],
+    "scope": [
+      "at_validar",
+      "at_modelo",
+      "at_elegir",
+      "at_ruta",
+      "at_ficha",
+      "at_ticket",
+      "at_resultado"
+    ],
+    "uncaught": false
+  },
+  {
+    "id": "at_error",
+    "z": "tab_agente_atencion",
+    "type": "function",
+    "name": "Informe de fallo",
+    "x": 440,
+    "y": 350,
+    "wires": [
+      [
+        "at_out"
+      ]
+    ],
+    "outputs": 1,
+    "func": "msg.statusCode = 503;\nmsg.payload = {error:'El agente no completó la operación. La decisión guardada se conserva para el reintento.'};\nreturn msg;"
+  }
+]

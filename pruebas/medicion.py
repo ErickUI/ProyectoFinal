@@ -20,7 +20,7 @@ from servicios import Servicios
 AUDIO = ROOT / "asistente/nota_demostracion.wav"
 ESTUDIO = ROOT / ".laboratorio/medicion"
 MEDICIONES = ESTUDIO / "kpi"
-EVIDENCIA = ROOT / "verificacion/pruebas"
+EVIDENCIA_LOCAL = ROOT / ".laboratorio/verificacion"
 ORDEN = ("manual", "asistida", "asistida", "manual", "manual", "asistida")
 
 
@@ -152,9 +152,8 @@ def generar_kpi():
     guardar(carpeta / "resultado.json", resumen)
 
 
-def exportar_kpi():
+def exportar_kpi(destino):
     generar_kpi()
-    destino = EVIDENCIA / "kpi"
     for origen in MEDICIONES.glob("**/*"):
         if origen.is_file():
             ruta = destino / origen.relative_to(MEDICIONES)
@@ -174,18 +173,16 @@ def validar_ticket(caso, lectura, ficha):
               "El registro del ticket es duplicado o carece de aprobación previa.")
 
 
-def matriz(ticket_id=None):
-    carpeta = EVIDENCIA / "matriz"
+def matriz(ticket_id, carpeta):
+    caso = at.por_ticket(ticket_id)
+    verificar(caso is not None, "El ticket de la prueba con aprobación humana no está en esta instalación.")
+    alerta = lab.lectura_por_id(caso["lectura_id"])
+    verificar(alerta is not None and alerta["equipo_id"] == "RACK-01" and alerta["temperatura_c"] == 31.2,
+              "La prueba requiere un ticket aprobado de RACK-01 asociado a una lectura de 31,2 °C.")
     normal = publicar("RACK-01", 27)
     verificar(not normal["alerta"] and lab.incidente(normal) is None and not at.solicitudes(normal["lectura_id"]),
               "La lectura normal generó una solicitud.")
     guardar(carpeta / "P01.json", dict(lectura=normal, incidente_id=None, solicitudes=[]))
-    base = ROOT / "verificacion/atencion"
-    ticket_id = ticket_id or leer_json(base / "ticket-aprobado.json")["ticket_id"]
-    caso = at.por_ticket(ticket_id)
-    verificar(caso is not None, "El ticket de la prueba con aprobación humana no está en esta instalación.")
-    alerta = lab.lectura_por_id(caso["lectura_id"])
-    verificar(alerta is not None, "La lectura de la aprobación humana no está en el historial.")
     ficha = lab.ficha_bot(alerta)
     validar_ticket(caso, alerta, ficha)
     expediente = leer_json(lab.EVIDENCIAS / caso["expediente_id"] / "comparacion.json")
@@ -224,10 +221,12 @@ def matriz(ticket_id=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--ticket", help="Ticket de RACK-01 a 31,2 °C registrado tras aprobación")
-    parser.add_argument("--exportar-kpi", action="store_true", help="Copia las mediciones locales a verificacion/pruebas/kpi")
+    accion = parser.add_mutually_exclusive_group(required=True)
+    accion.add_argument("--ticket", help="Ticket de RACK-01 a 31,2 °C registrado tras aprobación")
+    accion.add_argument("--exportar-kpi", action="store_true", help="Exporta las mediciones de la estación")
+    parser.add_argument("--salida", type=Path, default=EVIDENCIA_LOCAL, help="Directorio de las evidencias generadas")
     args = parser.parse_args()
     if args.exportar_kpi:
-        exportar_kpi()
+        exportar_kpi(args.salida / "kpi")
     else:
-        matriz(args.ticket)
+        matriz(args.ticket, args.salida / "matriz")
