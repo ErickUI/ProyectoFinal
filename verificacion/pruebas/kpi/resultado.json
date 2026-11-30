@@ -1,0 +1,10 @@
+{
+  "estado": "PENDIENTE",
+  "ensayos_validos": {
+    "manual": 0,
+    "asistida": 0
+  },
+  "promedio_s": null,
+  "diferencia_s": null,
+  "reduccion_pct": null
+}

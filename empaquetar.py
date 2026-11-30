@@ -18,6 +18,10 @@ ARCHIVOS = (
     "rpa/BotCatalogoRacks/.project/PackageBindingsMetadata.json",
     "asistente/*.py","asistente/ejecutar_agente.cmd","asistente/estilo.css","asistente/requirements.txt","asistente/.streamlit/config.toml",
     "asistente/nota_demostracion.wav","asistente/.env.example",".gitignore",
+    "pruebas/*.py", "Medir tiempos de atención.cmd", "verificacion/pruebas/LEEME.md",
+    "verificacion/pruebas/matriz/*.json", "verificacion/pruebas/matriz/*.csv",
+    "verificacion/pruebas/matriz/*.png",
+    "verificacion/pruebas/kpi/mediciones.csv", "verificacion/pruebas/kpi/resultado.json",
 )
 
 
@@ -29,6 +33,8 @@ def empaquetar():
             raise FileNotFoundError(patron)
         archivos.update(grupo)
     archivos.update((ROOT/"verificacion/rpa").glob("*.csv"))
+    for patron in ("ensayo-*.json", "ficha-*.csv", "expediente-*.json", "descartes/*.json"):
+        archivos.update((ROOT/"verificacion/pruebas/kpi").glob(patron))
     for nombre in ("exitosa.json","bloqueada.json","github.json","integracion.json"):
         muestra = ROOT/"verificacion/devops"/nombre
         if not muestra.is_file():

@@ -104,3 +104,4 @@ def consultar_bot(lectura):
         raise ErrorLaboratorio(str(exc)) from exc
     if fila["estado"] == "ERROR_TECNICO":
         raise ErrorLaboratorio(fila.get("motivo") or "La consulta del activo falló.")
+    return fila

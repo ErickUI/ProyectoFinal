@@ -1,0 +1,70 @@
+{
+  "lectura": {
+    "lectura_id": "RACK-99-1796013367111",
+    "equipo_id": "RACK-99",
+    "temperatura_c": 32.0,
+    "fecha_hora": "2026-11-30T04:36:07.111Z",
+    "alerta": true
+  },
+  "ficha": {
+    "ejecucion_id": "20261129-233609-638-d22f0690",
+    "lectura_id": "RACK-99-1796013367111",
+    "incidente_id": "INC-RACK-99-1796013367111",
+    "equipo_solicitado": "RACK-99",
+    "equipo_extraido": "",
+    "ubicacion": "",
+    "cola_atencion": "",
+    "estado": "REVISION",
+    "motivo": "El catálogo no contiene una ficha para RACK-99.",
+    "fecha_hora": "2026-11-29T23:36:17.9689022-05:00"
+  },
+  "comprobante": {
+    "id": "7e3403d2542342e58e83515cdcc2e12f",
+    "lectura_id": "RACK-99-1796013367111",
+    "expediente_id": "",
+    "variante": "",
+    "ficha_id": "20261129-233609-638-d22f0690",
+    "estado": "REVISION",
+    "instantanea": null,
+    "huella": null,
+    "motivo": "El catálogo no contiene una ficha para RACK-99.",
+    "operador": null,
+    "decision_utc": null,
+    "creada_utc": "2026-11-30T04:36:18.066+00:00",
+    "ticket_id": null,
+    "registrado_utc": null,
+    "cola_revision": "Revisión de datos",
+    "eventos": [
+      {
+        "fecha_utc": "2026-11-30T04:36:18.068+00:00",
+        "tipo": "SOLICITUD_ABIERTA",
+        "detalle": {
+          "expediente_id": "",
+          "lectura_id": "RACK-99-1796013367111",
+          "variante": ""
+        }
+      },
+      {
+        "fecha_utc": "2026-11-30T04:36:21.199+00:00",
+        "tipo": "IA_SOLICITO_HERRAMIENTA",
+        "detalle": {
+          "argumentos": {
+            "lectura_id": "RACK-99-1796013367111"
+          },
+          "herramienta": "consultar_ficha",
+          "llamada_id": "fc_df4f57ef-c5da-402d-9c98-78ccc2c22bb1",
+          "modelo": "openai/gpt-oss-20b",
+          "proveedor": "api.groq.com"
+        }
+      },
+      {
+        "fecha_utc": "2026-11-30T04:36:23.691+00:00",
+        "tipo": "DERIVADO_A_REVISION",
+        "detalle": {
+          "estado": "REVISION",
+          "motivo": "El catálogo no contiene una ficha para RACK-99."
+        }
+      }
+    ]
+  }
+}

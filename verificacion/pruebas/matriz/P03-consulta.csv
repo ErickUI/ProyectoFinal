@@ -1,0 +1,2 @@
+﻿ejecucion_id,lectura_id,incidente_id,equipo_solicitado,equipo_extraido,ubicacion,cola_atencion,estado,motivo,fecha_hora
+"20261129-233609-638-d22f0690","RACK-99-1796013367111","INC-RACK-99-1796013367111","RACK-99","","","","REVISION","El catálogo no contiene una ficha para RACK-99.","2026-11-29T23:36:17.9689022-05:00"

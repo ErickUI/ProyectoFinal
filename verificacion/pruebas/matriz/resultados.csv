@@ -1,0 +1,4 @@
+﻿caso,lectura_id,entrada,resultado_esperado,resultado_obtenido,estado,evidencia
+P01,RACK-01-1796013362888,RACK-01 · 27 °C,Guardar lectura sin abrir incidente,Historial confirmado. Cero solicitudes,CONFORME,P01.json
+P02,RACK-01-1795892532157,"RACK-01 · 31,2 °C","Ficha, JSON y ticket tras aprobación",TK-B9F7DF9AE650 · LAB-02 · Soporte de infraestructura,CONFORME,P02.json
+P03,RACK-99-1796013367111,RACK-99 · 32 °C,Derivar a revisión sin sustituir ficha,Revisión de datos. Sin ficha ni ticket,CONFORME,P03.json

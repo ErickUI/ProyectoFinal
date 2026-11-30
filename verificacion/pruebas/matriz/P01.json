@@ -1,0 +1,11 @@
+{
+  "lectura": {
+    "lectura_id": "RACK-01-1796013362888",
+    "equipo_id": "RACK-01",
+    "temperatura_c": 27.0,
+    "fecha_hora": "2026-11-30T04:36:02.888Z",
+    "alerta": false
+  },
+  "incidente_id": null,
+  "solicitudes": []
+}

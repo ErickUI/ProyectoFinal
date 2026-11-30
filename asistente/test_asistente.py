@@ -50,6 +50,12 @@ class APIPrueba(BaseHTTPRequestHandler):
 
 
 class AsistenteTest(unittest.TestCase):
+    def test_consultar_bot_devuelve_la_fila_de_la_ejecucion(self):
+        for fila in (FICHA, dict(FICHA, estado="REVISION", equipo_extraido="")):
+            with self.subTest(estado=fila["estado"]), patch.object(lab, "consultar", return_value=(fila, Path("."))) as robot:
+                self.assertIs(lab.consultar_bot(LECTURA), fila)
+                robot.assert_called_once_with(LECTURA["equipo_id"], LECTURA["lectura_id"], lab.incidente(LECTURA))
+
     def test_umbral_y_ficha_de_otra_lectura(self):
         self.assertIsNone(lab.incidente(dict(LECTURA,temperatura_c=30,alerta=False)))
         for ficha in [dict(FICHA,estado="REVISION"),dict(FICHA,equipo_extraido="RACK-99"),

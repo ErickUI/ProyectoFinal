@@ -33,5 +33,6 @@ El [workflow de GitHub Actions](.github/workflows/recepcion.yml) ejecuta el mism
 - [Prueba de instalación desde el ZIP](verificacion/devops/integracion.json) con los identificadores de 30 °C y 31,2 °C recuperados desde Grafana y la consola.
 - [Registro del ticket aprobado](verificacion/atencion/ticket-aprobado.json) y [excepción del rack sin ficha](verificacion/atencion/revision-sin-ficha.json).
 - [Expediente con transcripción y comparación de prompts](verificacion/ia/Expediente-RACK-01.zip).
+- [Matriz formal y ejecución del indicador](verificacion/pruebas/LEEME.md).
 
 El proyecto adapta la secuencia de construcción, pruebas y despliegue de la TA1 al receptor térmico real. El flujo fuente de Node-RED es común a la modalidad nativa y a la imagen. Los componentes de la estación Windows conservan las interfaces del robot y del operador.
