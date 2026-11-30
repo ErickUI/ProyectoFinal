@@ -1,8 +1,8 @@
 name: Recepción térmica
-run-name: ${{ (inputs.regresion || github.ref_name == 'codex/evidencia-umbral') && 'Prueba de bloqueo del umbral' || 'Validación y despliegue del receptor' }}
+run-name: ${{ (inputs.regresion || github.ref_name == 'evidencia') && 'Prueba de bloqueo del umbral' || 'Validación y despliegue del receptor' }}
 on:
   push:
-    branches: [main, codex/evidencia-umbral]
+    branches: [main, evidencia]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       - name: Construir, validar, probar y desplegar en el entorno efímero
         env:
-          REGRESION: ${{ inputs.regresion || github.ref_name == 'codex/evidencia-umbral' }}
+          REGRESION: ${{ inputs.regresion || github.ref_name == 'evidencia' }}
         run: |
           opciones=()
           if [[ "$REGRESION" == "true" ]]; then opciones+=(--regresion-umbral); fi
