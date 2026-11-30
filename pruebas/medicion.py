@@ -177,7 +177,9 @@ def matriz(ticket_id, carpeta):
     caso = at.por_ticket(ticket_id)
     verificar(caso is not None, "El ticket de la prueba con aprobación humana no está en esta instalación.")
     alerta = lab.lectura_por_id(caso["lectura_id"])
-    verificar(alerta is not None and alerta["equipo_id"] == "RACK-01" and alerta["temperatura_c"] == 31.2,
+    verificar(alerta is not None,
+              "La lectura del ticket no está en el historial activo. Usa un ticket de esta modalidad de arranque.")
+    verificar(alerta["equipo_id"] == "RACK-01" and alerta["temperatura_c"] == 31.2,
               "La prueba requiere un ticket aprobado de RACK-01 asociado a una lectura de 31,2 °C.")
     normal = publicar("RACK-01", 27)
     verificar(not normal["alerta"] and lab.incidente(normal) is None and not at.solicitudes(normal["lectura_id"]),
@@ -226,7 +228,10 @@ if __name__ == "__main__":
     accion.add_argument("--exportar-kpi", action="store_true", help="Exporta las mediciones de la estación")
     parser.add_argument("--salida", type=Path, default=EVIDENCIA_LOCAL, help="Directorio de las evidencias generadas")
     args = parser.parse_args()
-    if args.exportar_kpi:
-        exportar_kpi(args.salida / "kpi")
-    else:
-        matriz(args.ticket, args.salida / "matriz")
+    try:
+        if args.exportar_kpi:
+            exportar_kpi(args.salida / "kpi")
+        else:
+            matriz(args.ticket, args.salida / "matriz")
+    except (RuntimeError, OSError, lab.ErrorLaboratorio, at.ErrorAtencion) as exc:
+        parser.exit(1, f"{exc}\n")
